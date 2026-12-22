@@ -290,3 +290,17 @@ html, body, a, button, .btn, .icon-btn, .filter-btn, .chip { touch-action: manip
 .slide-more:hover .slide-more-btn { transform: translateX(6px); }
 .slider-nav { display: flex; gap: .6rem; }
 @media (hover: none) and (pointer: coarse) { .slider-nav { display: none; } }
+
+/* Kartu gantung */
+.kartu{position:relative;width:min(100%,430px);height:540px;justify-self:center;border:2px solid var(--line);border-radius:32px;background:var(--card);overflow:hidden;user-select:none}
+.kartu svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.kartu path{fill:none;stroke:var(--line);stroke-width:18;stroke-linejoin:round}
+.kartu-card{position:absolute;left:0;top:0;width:240px;height:340px;transform-origin:50% 0;perspective:900px;cursor:grab;touch-action:none;z-index:1}
+.kartu-card:active{cursor:grabbing}
+.kartu-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.kartu-face{position:absolute;inset:0;border:2px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--shadow)}
+.kartu-face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.kartu-back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1.5rem;background:var(--lemon);color:#14123b}
+.kartu-hint{position:absolute;bottom:.8rem;width:100%;text-align:center;font-size:.85rem;opacity:.7}
+
+[hidden]{display:none!important}
