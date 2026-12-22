@@ -292,15 +292,61 @@ html, body, a, button, .btn, .icon-btn, .filter-btn, .chip { touch-action: manip
 @media (hover: none) and (pointer: coarse) { .slider-nav { display: none; } }
 
 /* Kartu gantung */
-.kartu{position:relative;width:min(100%,430px);height:540px;justify-self:center;border:2px solid var(--line);border-radius:32px;background:var(--card);overflow:hidden;user-select:none}
-.kartu svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.kartu path{fill:none;stroke:var(--line);stroke-width:18;stroke-linejoin:round}
-.kartu-card{position:absolute;left:0;top:0;width:240px;height:340px;transform-origin:50% 0;perspective:900px;cursor:grab;touch-action:none;z-index:1}
+.kartu{position:relative;width:min(100%,430px);height:560px;justify-self:center;border:2px solid var(--line);border-radius:32px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none}
+.kartu>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.kartu>svg path{fill:none;stroke-linejoin:round}
+.kartu .tali{stroke:#191820;stroke-width:26}
+.kartu .tali-serat{stroke:rgba(255,255,255,.09);stroke-width:22;stroke-dasharray:1.5 2.5}
+.kartu .tali-jahit{stroke:rgba(255,255,255,.14);stroke-width:1}
+html.dark .kartu .tali{stroke:#5b4bff}
+.kartu-card{position:absolute;left:0;top:0;width:224px;height:380px;transform-origin:50% 0;perspective:1000px;cursor:grab;touch-action:none;z-index:1;-webkit-tap-highlight-color:transparent}
 .kartu-card:active{cursor:grabbing}
-.kartu-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.kartu-face{position:absolute;inset:0;border:2px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--shadow)}
+.kartu-inner{position:absolute;left:0;top:48px;width:100%;height:332px;transform-style:preserve-3d}
+.kartu-edge{position:absolute;inset:0;border-radius:18px;background:#c9c8d4}
+.kartu-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#eceaf3;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(3.6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
 .kartu-face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.kartu-back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1.5rem;background:var(--lemon);color:#14123b}
-.kartu-hint{position:absolute;bottom:.8rem;width:100%;text-align:center;font-size:.85rem;opacity:.7}
+.kartu-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%) var(--kilau,50%) 0/300% 100% no-repeat;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);border-radius:inherit}
+.kartu-back{transform:rotateY(180deg) translateZ(3.6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1.5rem;background:var(--lemon);color:#14123b}
+.kartu-lubang{position:absolute;top:12px;left:50%;width:48px;height:11px;margin-left:-24px;border-radius:9px;background:var(--card);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);z-index:1}
+.kartu-kait{position:absolute;left:0;right:0;top:-6px;height:74px;pointer-events:none;transform:translateZ(20px)}
+.kartu-klem{position:absolute;left:50%;top:0;width:36px;height:27px;margin-left:-18px;border-radius:6px;background:linear-gradient(135deg,#6d6f7c,#23242c 45%,#4b4d59);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.3)}
+.kartu-ring{position:absolute;left:50%;top:25px;width:15px;height:45px;margin-left:-7.5px;border-radius:9px;border:3.5px solid #a9abb8;box-shadow:inset 0 0 2px rgba(0,0,0,.6),1px 1px 2px rgba(0,0,0,.35)}
+.kartu-hint{position:absolute;bottom:.8rem;width:100%;text-align:center;font-size:.85rem;opacity:.7;pointer-events:none}
+
+/* Linimasa */
+.linimasa{list-style:none;margin:0;padding:0;position:relative;max-width:720px;display:grid;gap:1.5rem}
+.linimasa::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--line);opacity:.25}
+.linimasa li{position:relative;padding-left:3rem;opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+.linimasa li::before{content:"";position:absolute;left:0;top:1.9rem;width:21px;height:21px;box-sizing:border-box;border-radius:50%;border:3px solid var(--line);background:var(--paper);transition:background .4s ease .3s}
+.linimasa li.tampil{opacity:1;transform:none}
+.linimasa li.tampil::before{background:var(--coral)}
+@media (prefers-reduced-motion:reduce){.linimasa li{opacity:1;transform:none;transition:none}}
+
+/* Toast */
+.toast-box{position:fixed;left:0;right:0;top:5.5rem;z-index:2000;display:flex;justify-content:center;padding:0 1rem;pointer-events:none}
+.toast{display:flex;align-items:center;gap:.7rem;max-width:420px;padding:.9rem 1.2rem;border-radius:16px;border:2px solid #14123b;box-shadow:4px 4px 0 #14123b;background:var(--mint);color:#14123b;font-weight:700;animation:toast-masuk .35s cubic-bezier(.68,-.55,.27,1.55);transition:opacity .3s,transform .3s}
+.toast.gagal{background:var(--coral)}
+.toast.pergi{opacity:0;transform:translateY(-12px)}
+@keyframes toast-masuk{from{opacity:0;transform:translateY(-16px) scale(.95)}}
+
+/* Carousel keahlian: kartu tengah fokus, kiri-kanan mengecil */
+.keahlian{display:grid;justify-items:center;overflow:hidden;padding:1.5rem 0 2rem;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.keahlian-item{grid-area:1/1;width:min(320px,74%);transform:translateX(calc(var(--d,0) * 88%)) scale(.84);opacity:.45;z-index:1;cursor:pointer;transition:transform .45s cubic-bezier(.34,1.3,.64,1),opacity .35s,box-shadow .35s}
+.keahlian-item[data-jarak="0"]{transform:scale(1.04);opacity:1;z-index:2;cursor:default;box-shadow:var(--shadow-lg)}
+.keahlian-item[data-jarak="2"]{opacity:0;pointer-events:none}
+.keahlian-nav{display:flex;justify-content:center;align-items:center;gap:1.5rem}
+.keahlian-posisi{font-weight:800;min-width:4rem;text-align:center}
+@media (prefers-reduced-motion:reduce){.keahlian-item{transition:none}}
+
+/* Sertifikat: bingkai emas ganda */
+.sert-bingkai{aspect-ratio:16/9;padding:5px;border:3px solid #c9a24a;border-radius:14px;background:var(--card);outline:1px solid #c9a24a;outline-offset:3px;margin:3px}
+.sert-bingkai img,.sert-contoh{width:100%;height:100%;object-fit:contain;border-radius:7px;display:block}
+.sert-contoh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;border:2px dashed #c9a24a;text-align:center;font-size:.8rem}
+.sert-contoh i{font-size:1.8rem;color:#c9a24a}
+.sert-contoh b{letter-spacing:.2em}
+.sert-dialog{width:min(820px,92vw);border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:1rem;text-align:center}
+.sert-dialog::backdrop{background:rgba(10,9,28,.8)}
+.sert-dialog .sert-tutup{margin:0 0 .8rem auto;display:flex;align-items:center;justify-content:center}
+.sert-dialog p{margin:1rem 0 0}
 
 [hidden]{display:none!important}
