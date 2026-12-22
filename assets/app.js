@@ -24,6 +24,20 @@ function currentTheme() {
 document.querySelectorAll('.theme-btn').forEach(b =>
   b.addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark')));
 
+/* --------------------------------- Toast --------------------------------- */
+const toastBox = document.createElement('div');
+toastBox.className = 'toast-box';
+toastBox.setAttribute('aria-live', 'polite');
+document.body.appendChild(toastBox);
+function toast(pesan, jenis = 'sukses') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + jenis;
+  el.innerHTML = `<i class="fas ${jenis === 'gagal' ? 'fa-circle-exclamation' : 'fa-circle-check'}" aria-hidden="true"></i><span></span>`;
+  el.lastChild.textContent = pesan;
+  toastBox.replaceChildren(el);
+  setTimeout(() => { el.classList.add('pergi'); setTimeout(() => el.remove(), 300); }, 3500);
+}
+
 /* ------------------------------ Menu di HP ------------------------------ */
 const nav = document.querySelector('.nav');
 const menuBtn = $('menuBtn');
@@ -112,17 +126,59 @@ function wireSliders() {
   }));
 }
 
-// UBAH SESUAI KONDISI ASLI: linimasa dan hal yang sedang dikerjakan
+// UBAH SESUAI KONDISI ASLI: linimasa
 const LINIMASA = [
   ['2025', 'Mulai membangun web', 'Belajar merancang website dengan bantuan AI.'],
   ['2026', 'Proyek & klien', 'Mengerjakan 25+ proyek dan melayani 20+ klien.'],
   ['Sekarang', 'Terus bereksperimen', 'Membangun tools yang bisa langsung dipakai di browser.'],
 ];
-const SEDANG = ['Menambah tools di portofolio', 'Memperdalam JavaScript'];
+
+const fotoSertifikat = s => s.gambar
+  ? `<img src="${s.gambar}" alt="Sertifikat ${s.judul}" draggable="false">`
+  : '<div class="sert-contoh"><i class="fas fa-award" aria-hidden="true"></i><b>CONTOH</b><span>Ganti dengan sertifikat asli</span></div>';
+
+function viewSertifikat() {
+  if (typeof databaseSertifikat === 'undefined' || !databaseSertifikat.length) return '';
+  const cards = databaseSertifikat.map((s, i) => `
+    <article class="card keahlian-item"><div class="card-body">
+      <div class="sert-bingkai">${fotoSertifikat(s)}</div>
+      <h3 class="grow">${s.judul}</h3>
+      <button type="button" class="btn btn-block" data-lihat="${i}"><i class="fas fa-eye"></i> Preview</button>
+    </div></article>`).join('');
+  return `
+  <section class="section" style="padding-bottom:0"><div class="wrap">
+    <h2>Sertifikat</h2>
+    <div class="keahlian" role="region" aria-roledescription="carousel" aria-label="Sertifikat" tabindex="0">${cards}</div>
+    <div class="keahlian-nav">
+      <button type="button" class="icon-btn" data-geser="-1" aria-label="Sertifikat sebelumnya"><i class="fas fa-arrow-left"></i></button>
+      <span class="keahlian-posisi" aria-live="polite"></span>
+      <button type="button" class="icon-btn" data-geser="1" aria-label="Sertifikat berikutnya"><i class="fas fa-arrow-right"></i></button>
+    </div>
+    <dialog class="sert-dialog" aria-label="Preview sertifikat">
+      <button type="button" class="icon-btn sert-tutup" aria-label="Tutup preview"><i class="fas fa-times"></i></button>
+      <div class="sert-bingkai"></div>
+      <p></p>
+    </dialog>
+  </div></section>`;
+}
+function wireSertifikat() {
+  const dialog = document.querySelector('.sert-dialog');
+  if (!dialog) return;
+  document.querySelectorAll('[data-lihat]').forEach(b => b.addEventListener('click', () => {
+    // kartu samping: ketukan pertama hanya memindahkannya ke tengah
+    if (b.closest('.keahlian-item').dataset.jarak !== '0') return;
+    const s = databaseSertifikat[b.dataset.lihat];
+    dialog.querySelector('.sert-bingkai').innerHTML = fotoSertifikat(s);
+    dialog.querySelector('p').innerHTML = `<b>${s.judul}</b>` + (s.tautan ? `<br><a href="${s.tautan}" target="_blank" rel="noopener">Verifikasi sertifikat</a>` : '');
+    dialog.showModal();
+  }));
+  dialog.querySelector('.sert-tutup').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // ketuk luar untuk tutup
+}
 
 function viewTentang() {
   const skills = SKILLS.map(([ic, t, d, chips, col]) => `
-    <article class="card hover"><div class="card-body">
+    <article class="card keahlian-item"><div class="card-body">
       <span class="chip ${col}" style="width:3.6rem;height:3.6rem;justify-content:center;border-radius:16px;font-size:1.5rem;padding:0"><i class="fas ${ic}"></i></span>
       <h3>${t}</h3><p class="muted grow">${d}</p>
       <div style="display:flex;flex-wrap:wrap;gap:.5rem">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
@@ -131,16 +187,7 @@ function viewTentang() {
   return `
   <section class="section">
     <div class="wrap" style="display:grid;gap:3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center">
-      <div class="kartu" id="kartu">
-        <svg aria-hidden="true"><path/></svg>
-        <div class="kartu-card" tabindex="0" role="button" aria-label="Kartu profil, tekan untuk membalik">
-          <div class="kartu-inner">
-            <div class="kartu-face"><img src="https://files.catbox.moe/tyca03.jpg" alt="Foto profil" draggable="false"></div>
-            <div class="kartu-face kartu-back"><h3>InuuTyzDev</h3><p>Developer Modal Ai</p></div>
-          </div>
-        </div>
-        <span class="kartu-hint">tarik kartunya · ketuk untuk membalik</span>
-      </div>
+      <div class="kartu" id="kartu"></div>
       <div style="display:flex;flex-direction:column;gap:1.5rem">
         <span class="chip lemon" style="align-self:flex-start">Era Baru Development</span>
         <h1 style="font-size:var(--fs-h2)">Cerdas Berinovasi dengan <span class="mark">Developer Modal Ai</span></h1>
@@ -154,10 +201,20 @@ function viewTentang() {
   <section class="section" style="background:var(--card);border-block:2px solid var(--line)">
     <div class="wrap">
       <div style="max-width:640px;margin-bottom:3rem"><h2>Keahlian &amp; Teknologi</h2><p class="lead" style="margin-top:1rem">Alat dan keahlian yang saya pakai untuk membangun website dari ide sampai online.</p></div>
-      <div class="grid g4">${skills}</div>
+      <div class="keahlian" role="region" aria-roledescription="carousel" aria-label="Keahlian dan teknologi" tabindex="0">${skills}</div>
+      <div class="keahlian-nav">
+        <button type="button" class="icon-btn" data-geser="-1" aria-label="Keahlian sebelumnya"><i class="fas fa-arrow-left"></i></button>
+        <span class="keahlian-posisi" aria-live="polite"></span>
+        <button type="button" class="icon-btn" data-geser="1" aria-label="Keahlian berikutnya"><i class="fas fa-arrow-right"></i></button>
+      </div>
     </div>
   </section>
+  ${viewSertifikat()}
   <section class="section"><div class="wrap">
+    <h2 style="margin-bottom:1.5rem">Perjalanan</h2>
+    <ol class="linimasa">${LINIMASA.map(([w, t, d]) => `<li><article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${t}</h3><p class="muted">${d}</p></div></article></li>`).join('')}</ol>
+  </div></section>
+  <section class="section" style="padding-top:0"><div class="wrap">
     ${sliderHead('Karya Terpilih', 'slider-proyek')}
     <div class="slider" id="slider-proyek">${databaseProyek.slice(0, 3).map(p => proyekCard(p, false)).join('')}${moreSlide('#/proyek', 'Lihat Semua Proyek')}</div>
   </div></section>
@@ -165,18 +222,50 @@ function viewTentang() {
     ${sliderHead('Tulisan Terbaru', 'slider-blog')}
     <div class="slider" id="slider-blog">${databaseBlog.slice(0, 3).map(p => blogCard(p, false)).join('')}${moreSlide('#/blog', 'Lihat Semua Artikel')}</div>
   </div></section>
-  <section class="section" style="padding-top:0"><div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:3rem">
-    <div style="display:flex;flex-direction:column;gap:1rem"><h2>Perjalanan</h2>
-      ${LINIMASA.map(([w, t, d]) => `<article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${t}</h3><p class="muted">${d}</p></div></article>`).join('')}
-    </div>
-    <div style="display:flex;flex-direction:column;gap:1rem;align-self:start"><h2>Sedang Dikerjakan</h2>
-      <div style="display:flex;flex-wrap:wrap;gap:.5rem">${SEDANG.map(s => `<span class="chip mint">${s}</span>`).join('')}</div>
-    </div>
-  </div></section>
   <section class="section" style="padding-top:0"><div class="wrap" style="display:grid;gap:1rem;justify-items:center;text-align:center">
     <h2>Punya ide proyek?</h2><p class="lead">Ceritakan kebutuhanmu, kita wujudkan bersama.</p>
     <a href="#/kontak" class="btn btn-primary">Hubungi Saya</a>
   </div></section>`;
+}
+
+function wireCarousel(box) {
+  const items = [...box.children], n = items.length;
+  const nav = box.nextElementSibling, posisi = nav.querySelector('.keahlian-posisi');
+  let aktif = 0, mulaiX = null, barusGeser = false;
+  const tampilkan = i => {
+    aktif = (i + n) % n; // berputar: setelah terakhir kembali ke awal
+    items.forEach((el, k) => {
+      let d = (k - aktif + n) % n;
+      if (d > n / 2) d -= n;
+      el.style.setProperty('--d', Math.max(-2, Math.min(2, d)));
+      el.dataset.jarak = Math.min(2, Math.abs(d));
+      el.setAttribute('aria-hidden', d !== 0);
+    });
+    posisi.textContent = (aktif + 1) + ' / ' + n;
+  };
+  nav.querySelectorAll('[data-geser]').forEach(b => b.addEventListener('click', () => tampilkan(aktif + Number(b.dataset.geser))));
+  items.forEach((el, k) => el.addEventListener('click', () => { if (!barusGeser && k !== aktif) tampilkan(k); })); // ketuk kartu samping
+  box.addEventListener('pointerdown', e => { mulaiX = e.clientX; barusGeser = false; });
+  box.addEventListener('pointerup', e => {
+    if (mulaiX === null) return;
+    const jarak = e.clientX - mulaiX; mulaiX = null;
+    if (Math.abs(jarak) > 40) { barusGeser = true; tampilkan(aktif + (jarak < 0 ? 1 : -1)); }
+  });
+  box.addEventListener('pointercancel', () => { mulaiX = null; });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') tampilkan(aktif - 1);
+    if (e.key === 'ArrowRight') tampilkan(aktif + 1);
+  });
+  tampilkan(0);
+}
+
+function wireLinimasa() {
+  const items = document.querySelectorAll('.linimasa li');
+  if (!('IntersectionObserver' in window)) { items.forEach(li => li.classList.add('tampil')); return; }
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('tampil'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -15% 0px' });
+  items.forEach(li => io.observe(li));
 }
 
 function viewList(cfg) {
@@ -253,12 +342,36 @@ function viewArtikel(m) {
     <div style="margin-top:3.5rem;padding-top:2rem;border-top:2px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
       <b style="font-size:1.15rem">Bagikan artikel</b>
       <div style="display:flex;gap:.7rem">
-        <a href="#" class="icon-btn" aria-label="Twitter"><i class="fab fa-twitter"></i></a><a href="#" class="icon-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-        <a href="#" class="icon-btn" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a><a href="#" class="icon-btn" aria-label="Salin tautan"><i class="fas fa-link"></i></a>
+        <a class="icon-btn" data-share="x" target="_blank" rel="noopener" aria-label="Bagikan ke X (Twitter)"><i class="fab fa-twitter"></i></a>
+        <a class="icon-btn" data-share="facebook" target="_blank" rel="noopener" aria-label="Bagikan ke Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a class="icon-btn" data-share="linkedin" target="_blank" rel="noopener" aria-label="Bagikan ke LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <button type="button" class="icon-btn" id="salinTautan" aria-label="Salin tautan"><i class="fas fa-link"></i></button>
       </div>
     </div>
     <div class="center" style="margin-top:4rem"><a href="#/blog" class="btn btn-primary"><i class="fas fa-arrow-left"></i>Kembali ke Blog</a></div>
   </div></section>`;
+}
+
+function wireShare(m) {
+  const p = databaseBlog.find(x => x.id === m[1]);
+  if (!p) return;
+  const url = location.href, u = encodeURIComponent(url), t = encodeURIComponent(p.judulArtikel);
+  const tujuan = {
+    x: `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`
+  };
+  document.querySelectorAll('[data-share]').forEach(a => a.href = tujuan[a.dataset.share]);
+  $('salinTautan').addEventListener('click', () => {
+    const cadangan = () => { // untuk browser tanpa Clipboard API
+      const area = document.createElement('textarea');
+      area.value = url; document.body.appendChild(area); area.select();
+      const ok = document.execCommand('copy'); area.remove();
+      toast(ok ? 'Tautan disalin.' : 'Tautan gagal disalin.', ok ? 'sukses' : 'gagal');
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Tautan disalin.'), cadangan);
+    else cadangan();
+  });
 }
 
 function viewKontak() {
@@ -285,9 +398,9 @@ function wireKontak() {
   const form = $('formKontak');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (typeof TELEGRAM_CONFIG === 'undefined') { alert('Konfigurasi Telegram (api/api.js) tidak ditemukan.'); return; }
+    if (typeof TELEGRAM_CONFIG === 'undefined') { toast('Konfigurasi Telegram (api/api.js) tidak ditemukan.', 'gagal'); return; }
     const nama = $('nama').value, email = $('email').value, pesan = $('pesan').value;
-    if (!nama || !email || !pesan) { alert('Mohon isi semua kolom!'); return; }
+    if (!nama || !email || !pesan) { toast('Mohon isi semua kolom!', 'gagal'); return; }
     const text = `<b>📩 Pesan Baru dari Portofolio</b>\n\n<b>👤 Nama:</b> ${nama}\n<b>📧 Email:</b> ${email}\n<b>💬 Pesan:</b>\n${pesan}`;
     const btn = this.querySelector('button'), label = btn.innerText;
     btn.innerText = 'Mengirim...'; btn.disabled = true;
@@ -295,8 +408,8 @@ function wireKontak() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: TELEGRAM_CONFIG.CHAT_ID, text, parse_mode: 'HTML' })
     })
-      .then(r => { if (r.ok) { alert('Mantap! Pesan sudah terkirim ke Telegram.'); this.reset(); } else alert('Gagal mengirim. Pastikan konfigurasi di api/api.js sudah benar.'); })
-      .catch(err => { console.error('Error:', err); alert('Terjadi kesalahan koneksi.'); })
+      .then(r => { if (r.ok) { toast('Mantap! Pesan sudah terkirim ke Telegram.'); this.reset(); } else toast('Gagal mengirim. Pastikan konfigurasi di api/api.js sudah benar.', 'gagal'); })
+      .catch(err => { console.error('Error:', err); toast('Terjadi kesalahan koneksi.', 'gagal'); })
       .finally(() => { btn.innerText = label; btn.disabled = false; });
   });
 }
@@ -308,7 +421,7 @@ function notFound(msg, href, label) {
 /* ================================ ROUTER ================================ */
 const ROUTES = [
   { re: /^\/$/, nav: 'home', home: true, title: 'InuuTyzDev - Portfolio', render: viewHome },
-  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); } },
+  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); document.querySelectorAll('.keahlian').forEach(wireCarousel); wireSertifikat(); wireLinimasa(); } },
   { re: /^\/proyek$/, nav: 'proyek', title: 'Semua Proyek | InuuTyzDev',
     render: () => viewList({ title: 'Semua Proyek', lead: 'Kumpulan proyek terbaru: website, tools, dan utilitas yang saya bangun.', searchLabel: 'Cari proyek', placeholder: 'Cari proyek...', empty: 'Proyek tidak ditemukan. Coba kata kunci lain.', cats: [['Semua', 'Semua'], ['Website', 'Website'], ['Tools', 'Tools & Utility']] }),
     after: () => wireList(databaseProyek, (p, v) => p.nama.toLowerCase().includes(v) || p.layanan.toLowerCase().includes(v), proyekCard) },
@@ -316,7 +429,7 @@ const ROUTES = [
   { re: /^\/blog$/, nav: 'blog', title: 'Semua Artikel | InuuTyzDev',
     render: () => viewList({ title: 'Semua Artikel', lead: 'Tulisan seputar teknologi, tips, tutorial, dan desain web.', searchLabel: 'Cari artikel', placeholder: 'Cari judul artikel...', empty: 'Artikel tidak ditemukan. Coba kata kunci lain.', cats: ['Semua', 'Teknologi', 'Tips', 'Tutorial', 'Desain'].map(c => [c, c]) }),
     after: () => wireList(databaseBlog, (p, v) => p.judulArtikel.toLowerCase().includes(v), blogCard) },
-  { re: /^\/blog\/([^/]+)$/, nav: 'blog', title: m => { const p = databaseBlog.find(x => x.id === m[1]); return (p ? p.judulArtikel : 'Baca Artikel') + ' | InuuTyzDev'; }, render: viewArtikel },
+  { re: /^\/blog\/([^/]+)$/, nav: 'blog', title: m => { const p = databaseBlog.find(x => x.id === m[1]); return (p ? p.judulArtikel : 'Baca Artikel') + ' | InuuTyzDev'; }, render: viewArtikel, after: wireShare },
   { re: /^\/kontak$/, nav: 'kontak', title: 'Hubungi Saya | InuuTyzDev', render: viewKontak, after: wireKontak },
 ];
 
