@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Meme Maker | InuuTyzDev</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  select, input[type=file] { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+  select:focus, input:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--indigo); }
+  .seg { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .seg button { font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; min-height: 8rem; }
+  .preview canvas { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+</style>
+<style>
+  .tpl-grid { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tpl-grid button { font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .tpl-grid button[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  input[type=text] { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+  .warn { display: none; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; background: var(--lemon); color: #14123b; font-size: var(--fs-small); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+<main class="wrap">
+  <div class="head">
+    <span class="chip lemon" style="width:fit-content">Meme Generator</span>
+    <h1>Meme Maker</h1>
+    <p>Pilih template, isi teks, lalu unduh PNG. Teks otomatis menyesuaikan ukuran agar pas di area meme.</p>
+  </div>
+  <div class="layout">
+    <div class="panel">
+      <div class="field"><span class="lbl">Template</span><div class="tpl-grid" id="tpls"></div></div>
+      <div id="fields" class="panel"></div>
+      <div class="warn" id="warn">
+        Template gambar gagal dimuat (kemungkinan tidak ada internet atau diblokir). Unggah gambar template sendiri:
+        <input type="file" id="upl" accept="image/*" style="margin-top:.6rem">
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="dl"><i class="fas fa-download"></i>&nbsp;Unduh PNG</button>
+    </div>
+    <div>
+      <div class="preview"><canvas id="cv" width="600" height="600" aria-label="Pratinjau meme"></canvas></div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var SANS = "Arial, 'Liberation Sans', Helvetica, sans-serif";
+  var IMPACT = "Impact, 'Anton', 'Arial Black', 'Liberation Sans', sans-serif";
+
+  // Teks otomatis pas di zona aman (port dari drawTextInSafeZone di skrip aslinya)
+  function fitText(ctx, text, zone, initial, family, weight, align, outlineColor, outlineWidth) {
+    var fs = initial, lh, out = [], min = 10;
+    function layout() {
+      ctx.font = weight + " " + fs + "px " + family; lh = fs * 1.2; out = [];
+      var ok = true;
+      String(text).split("\n").forEach(function (p) {
+        var cur = "";
+        p.split(" ").forEach(function (w) { var t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > zone.w && cur) { out.push(cur); cur = w; } else cur = t; });
+        out.push(cur);
+      });
+      out.forEach(function (l) { if (ctx.measureText(l).width > zone.w) ok = false; });
+      return ok && out.length * lh <= zone.h;
+    }
+    while (fs >= min) { if (layout()) break; fs -= 2; }
+    if (fs < min) { fs = min; layout(); }
+    var dx = align === "center" ? zone.x + zone.w / 2 : align === "right" ? zone.x + zone.w : zone.x;
+    ctx.save(); ctx.beginPath(); ctx.rect(zone.x, zone.y, zone.w, zone.h); ctx.clip();
+    ctx.textAlign = align; ctx.textBaseline = "middle";
+    var sy = zone.y + zone.h / 2 - (out.length * lh) / 2 + lh / 2;
+    out.forEach(function (l, i) {
+      if (outlineColor) { ctx.strokeStyle = outlineColor; ctx.lineJoin = "round"; ctx.lineWidth = outlineWidth * (fs / initial); ctx.strokeText(l, dx, sy + i * lh); }
+      ctx.fillText(l, dx, sy + i * lh);
+    });
+    ctx.restore();
+  }
+  function rotated(ctx, cx, cy, rad, fn) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+
+  var TEMPLATES = [
+    { id: "drake", nama: "Drake", w: 1200, h: 1200, file: "drake.jpg",
+      urls: ["https://imgflip.com/s/meme/Drake-Hotline-Bling.jpg"],
+      fields: [{ id: "t1", label: "Teks atas (tidak)", val: "Femboy" }, { id: "t2", label: "Teks bawah (suka)", val: "Tomboy" }],
+      draw: function (ctx, v) {
+        ctx.fillStyle = "#111111"; ctx.textBaseline = "middle";
+        fitText(ctx, v.t1, { x: 615, y: 22, w: 571, h: 564 }, 110, SANS, 400, "center");
+        fitText(ctx, v.t2, { x: 615, y: 623, w: 571, h: 561 }, 110, SANS, 400, "center");
+      } },
+    { id: "two-buttons", nama: "Two Buttons", w: 600, h: 908, file: "two-buttons.jpg",
+      urls: ["https://cdn.jsdelivr.net/gh/Ditzzx-vibecoder/Assets@main/Image/Two-Buttons.jpg"],
+      fields: [{ id: "t1", label: "Tombol kiri", val: "Red bull" }, { id: "t2", label: "Tombol kanan", val: "Mercedes" }, { id: "t3", label: "Teks bawah", val: "GWH" }],
+      draw: function (ctx, v) {
+        rotated(ctx, 153, 135, -0.261799, function () { ctx.fillStyle = "#111111"; fitText(ctx, v.t1, { x: 69, y: 108, w: 168, h: 54 }, 60, SANS, 400, "center"); });
+        rotated(ctx, 348, 97.5, -0.191986, function () { ctx.fillStyle = "#111111"; fitText(ctx, v.t2, { x: 275, y: 76, w: 146, h: 43 }, 50, SANS, 400, "center"); });
+        ctx.fillStyle = "#ffffff"; fitText(ctx, v.t3, { x: 28, y: 796, w: 542, h: 66 }, 60, IMPACT, 400, "center", "#000000", 8);
+      } },
+    { id: "jarvis", nama: "Jarvis", w: 735, h: 678, file: "jarvis.png",
+      urls: ["https://cdn.jsdelivr.net/gh/Ditzzx-vibecoder/Assets@main/Image/jarvismeme.png"],
+      fields: [{ id: "t1", label: "Teks", val: "Jarvis, tolong diapakan dulu apa itu biar ga apa kali" }],
+      draw: function (ctx, v) { ctx.fillStyle = "#111111"; fitText(ctx, v.t1, { x: 20, y: 3, w: 695, h: 237 }, 100, SANS, "bold", "center"); } },
+    { id: "polisi", nama: "Polisi", w: 0, h: 0, file: "polisi.jpg",
+      urls: ["https://raw.githubusercontent.com/ryyntwx/allimagerin/refs/heads/main/IMG-20260710-WA1772.jpg"],
+      fields: [{ id: "user", label: "Nama pengirim", val: "Rin" }, { id: "t1", label: "Teks di kertas", val: "Katanya just friend kok manggil sayang" }],
+      draw: function (ctx, v) {
+        var user = v.user.trim().charAt(0) === "~" ? v.user.trim() : "~ " + v.user.trim();
+        var px = 404, py = 324, pw = 53, ph = 120, fs = 23, lh = 31, sender = 15, off = 0;
+        var words = v.t1.trim().split(/\s+/), lines = [];
+        for (var i = 0; i < words.length; i += 2) { var pair = words.slice(i, i + 2).join(" "); if (pair) lines.push(pair); }
+        var maxH = ph - (sender + off + 10);
+        while (fs > 8) { if (lines.length * lh <= maxH) break; fs -= 1; lh -= 1.2; }
+        var cx = px + pw / 2;
+        ctx.textAlign = "center"; ctx.fillStyle = "#262626"; ctx.textBaseline = "bottom";
+        ctx.font = "bold " + sender + "px " + SANS; ctx.fillText(user, cx, py + ph - off);
+        var total = lines.length * lh, sy = py + (maxH - total) / 2; if (sy < py) sy = py;
+        ctx.textBaseline = "top"; ctx.font = "bold " + fs + "px " + SANS;
+        lines.forEach(function (l, k) { var y = sy + k * lh; if (y + fs <= py + maxH) ctx.fillText(l, cx, y); });
+      } }
+  ];
+
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var tplBox = document.getElementById("tpls"), fieldsBox = document.getElementById("fields");
+  var warn = document.getElementById("warn"), note = document.getElementById("note");
+  var cur = TEMPLATES[0], img = null, imgCache = {}, raf = 0;
+
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function () { res(im); }; im.onerror = function () { rej(new Error("gagal: " + src)); }; im.src = src;
+    });
+  }
+  function loadTemplate(t) {
+    if (imgCache[t.id]) return Promise.resolve(imgCache[t.id]);
+    var cands = ["template/" + t.file].concat(t.urls), p = Promise.reject();
+    cands.forEach(function (u) { p = p.catch(function () { return loadImg(u); }); });
+    return p.then(function (im) { imgCache[t.id] = im; return im; });
+  }
+  function values() {
+    var v = {}; cur.fields.forEach(function (f) { v[f.id] = document.getElementById("f_" + f.id).value; }); return v;
+  }
+  function render() {
+    var w = cur.w || (img && img.width) || 600, h = cur.h || (img && img.height) || 600;
+    cv.width = w; cv.height = h;
+    ctx.clearRect(0, 0, w, h);
+    if (!img) { ctx.fillStyle = "#e8e6ff"; ctx.fillRect(0, 0, w, h); return; }
+    ctx.drawImage(img, 0, 0, w, h);
+    cur.draw(ctx, values());
+  }
+  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+
+  function selectTemplate(t) {
+    cur = t; img = null; warn.style.display = "none";
+    document.querySelectorAll("#tpls button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === t.id ? "true" : "false"); });
+    fieldsBox.innerHTML = "";
+    t.fields.forEach(function (f) {
+      var d = document.createElement("div"); d.className = "field";
+      d.innerHTML = '<label for="f_' + f.id + '"></label><input type="text" id="f_' + f.id + '" maxlength="120">';
+      d.firstChild.textContent = f.label; d.lastChild.value = f.val;
+      d.lastChild.addEventListener("input", schedule); fieldsBox.appendChild(d);
+    });
+    note.textContent = "Memuat template...";
+    render();
+    loadTemplate(t).then(function (im) { if (cur !== t) return; img = im; note.textContent = t.nama + " (" + (t.w || im.width) + "\u00d7" + (t.h || im.height) + ")"; render(); })
+      .catch(function () { if (cur !== t) return; note.textContent = "Template tidak termuat."; warn.style.display = "block"; });
+  }
+  TEMPLATES.forEach(function (t) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = t.nama; b.dataset.id = t.id;
+    b.addEventListener("click", function () { selectTemplate(t); }); tplBox.appendChild(b);
+  });
+  document.getElementById("upl").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f);
+    loadImg(url).then(function (im) { imgCache[cur.id] = im; img = im; warn.style.display = "none"; note.textContent = cur.nama + " (template unggahan)"; render(); });
+  });
+  document.getElementById("dl").addEventListener("click", function () {
+    render();
+    cv.toBlob(function (blob) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "meme-" + cur.id + "-" + Date.now() + ".png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }, "image/png");
+  });
+  document.getElementById("backBtn").addEventListener("click", function () {
+    var same = document.referrer && document.referrer.indexOf(location.origin) === 0 && location.origin !== "null";
+    if (same && history.length > 1) history.back(); else location.href = "../index.html#/proyek";
+  });
+  selectTemplate(TEMPLATES[0]);
+})();
+</script>
+</body>
+</html>

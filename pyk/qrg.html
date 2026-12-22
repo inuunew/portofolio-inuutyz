@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Generator | InuuTyzDev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  textarea, select { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .85rem 1rem; }
+  textarea { min-height: 7.5rem; resize: vertical; box-shadow: var(--shadow); }
+  textarea:focus, select:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .themes { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .theme-opt { display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .theme-opt .sw { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); }
+  .theme-opt[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; }
+  #cv { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+  .box{display:grid;gap:1rem;max-width:720px;margin-bottom:3rem}
+  .box[hidden]{display:none}
+  input.in{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.85rem 1rem}
+  .row{display:flex;flex-wrap:wrap;gap:.6rem}
+  #log{height:55vh;overflow-y:auto;border:2px solid var(--line);border-radius:20px;background:var(--card);padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+  .m{max-width:88%;padding:.7rem 1rem;border:2px solid var(--line);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .u{align-self:flex-end;background:var(--lemon);color:#14123b}
+  #qr{background:#fff;padding:16px;width:fit-content;border-radius:14px}
+  #qr:empty{display:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+
+<main class="wrap">
+<div class="head"><h1>QR Generator</h1><p>Buat QR code dari teks atau URL.</p></div>
+<section class="box" id="qrbox">
+  <input class="in" id="qtext" placeholder="Teks atau URL" aria-label="Teks QR">
+  <button class="btn btn-primary" id="make">Buat QR Code</button>
+  <div id="qr"></div>
+  <button class="btn" id="qdl" hidden>Unduh QR</button>
+</section>
+</main>
+<script>
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+$('backBtn').onclick = function () { location.href = '../index.html#/proyek'; };
+function save(href, name) {
+  var a = document.createElement('a'); a.href = href; a.download = name; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// QR
+function makeQR() {
+  var t = $('qtext').value.trim(); $('qr').innerHTML = ''; $('qdl').hidden = true;
+  if (!t) return;
+  try { new QRCode($('qr'), { text: t, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.H }); $('qdl').hidden = false; }
+  catch (e) { $('qr').textContent = 'Gagal membuat QR. Teks mungkin terlalu panjang.'; }
+}
+$('make').onclick = makeQR;
+$('qtext').onkeydown = function (e) { if (e.key === 'Enter') makeQR(); };
+$('qdl').onclick = function () {
+  var c = document.querySelector('#qr canvas'); if (!c) return;
+  var n = document.createElement('canvas'), x = n.getContext('2d');
+  n.width = c.width + 80; n.height = c.height + 110;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, n.width, n.height); x.drawImage(c, 40, 40);
+  x.fillStyle = '#333'; x.font = 'bold 14px Arial'; x.textAlign = 'center'; x.fillText('by InuuTyzDev', n.width / 2, n.height - 10);
+  save(n.toDataURL('image/png'), 'qr-code.png');
+};
+
+})();
+</script>
+</body>
+</html>

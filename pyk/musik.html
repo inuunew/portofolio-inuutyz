@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Musik | InuuTyzDev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  textarea, select { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .85rem 1rem; }
+  textarea { min-height: 7.5rem; resize: vertical; box-shadow: var(--shadow); }
+  textarea:focus, select:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .themes { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .theme-opt { display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .theme-opt .sw { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); }
+  .theme-opt[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; }
+  #cv { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <span class="chip lemon" style="width:fit-content">Tools &amp; Utility</span>
+    <h1>Kartu Musik</h1>
+    <p>Unggah sampul, isi judul dan artis, lalu unduh kartu pemutar musikmu.</p>
+  </div>
+  <div class="layout">
+    <div class="panel">
+      <div class="field"><label for="img">Gambar</label><input type="file" id="img" accept="image/*"></div>
+      <div class="field"><label for="txt">Judul lagu</label><textarea id="txt" maxlength="60" rows="1" style="min-height:0">Judul Lagu</textarea></div>
+      <div class="field"><label for="by">Artis</label><textarea id="by" maxlength="50" rows="1" style="min-height:0">Nama Artis</textarea></div>
+      <div class="field"><label for="pos">Posisi lagu</label><input type="range" id="pos" min="0" max="100" value="40"></div>
+      <button type="button" class="btn btn-primary btn-block" id="dl">Unduh PNG</button>
+    </div>
+    <div><div class="preview"><canvas id="cv" width="1080" height="1080" aria-label="Pratinjau kartu musik"></canvas></div></div>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d'), S = 1080, P = 110;
+  var F = "'Plus Jakarta Sans', sans-serif";
+  function wrap(text, max) {
+    var lines = [], cur = '';
+    text.split(/\s+/).forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  var pic = null;
+  function draw() {
+    var v = $('pos').value / 100;
+    ctx.fillStyle = '#14123b'; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = '#2c2966'; ctx.fillRect(240, 90, 600, 600);
+    if (pic) {
+      var m = Math.min(pic.width, pic.height);
+      ctx.drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 240, 90, 600, 600);
+    }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.font = '800 56px ' + F; ctx.fillText($('txt').value, P, 780, S - P * 2);
+    ctx.font = '500 36px ' + F; ctx.fillStyle = '#c9c7e8'; ctx.fillText($('by').value, P, 835, S - P * 2);
+    ctx.fillRect(P, 885, S - P * 2, 8);
+    ctx.fillStyle = '#ffd93d'; ctx.fillRect(P, 885, (S - P * 2) * v, 8);
+    ctx.beginPath(); ctx.arc(P + (S - P * 2) * v, 889, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(515, 940, 16, 70); ctx.fillRect(549, 940, 16, 70);
+    [[360, -1], [720, 1]].forEach(function (p) {
+      ctx.beginPath(); ctx.moveTo(p[0] - 25 * p[1], 950); ctx.lineTo(p[0] + 25 * p[1], 975); ctx.lineTo(p[0] - 25 * p[1], 1000); ctx.fill();
+    });
+  }
+  $('img').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var i = new Image(), url = URL.createObjectURL(f);
+    i.onload = function () { pic = i; URL.revokeObjectURL(url); draw(); };
+    i.src = url;
+  });
+  ['txt', 'by', 'pos'].forEach(function (id) { $(id).addEventListener('input', draw); });
+  $('dl').onclick = function () {
+    draw();
+    cv.toBlob(function (b) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'kartu-musik.png'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  };
+  $('backBtn').onclick = function () { location.href = '../index.html#/proyek'; };
+  draw();
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

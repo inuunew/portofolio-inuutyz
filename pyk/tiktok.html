@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Downloader | InuuTyzDev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  textarea, select { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .85rem 1rem; }
+  textarea { min-height: 7.5rem; resize: vertical; box-shadow: var(--shadow); }
+  textarea:focus, select:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .themes { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .theme-opt { display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .theme-opt .sw { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); }
+  .theme-opt[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; }
+  #cv { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+  .box{display:grid;gap:1rem;max-width:720px;margin-bottom:3rem}
+  .box[hidden]{display:none}
+  input.in{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.85rem 1rem}
+  .row{display:flex;flex-wrap:wrap;gap:.6rem}
+  #log{height:55vh;overflow-y:auto;border:2px solid var(--line);border-radius:20px;background:var(--card);padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+  .m{max-width:88%;padding:.7rem 1rem;border:2px solid var(--line);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .u{align-self:flex-end;background:var(--lemon);color:#14123b}
+  #qr{background:#fff;padding:16px;width:fit-content;border-radius:14px}
+  #qr:empty{display:none}
+</style>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+
+<main class="wrap">
+<div class="head"><h1>TikTok Downloader</h1><p>Unduh video dan audio TikTok.</p></div>
+<section class="box" id="tt">
+  <input class="in" id="url" placeholder="https://www.tiktok.com/@user/video/..." aria-label="URL TikTok">
+  <button class="btn btn-primary" id="get">Ambil Video &amp; Audio</button>
+  <p id="ttmsg" aria-live="polite"></p>
+  <div class="row" id="links"></div>
+</section>
+</main>
+<script>
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+$('backBtn').onclick = function () { location.href = '../index.html#/proyek'; };
+function save(href, name) {
+  var a = document.createElement('a'); a.href = href; a.download = name; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// TikTok
+$('get').onclick = async function () {
+  var url = $('url').value.trim(), msg = $('ttmsg'), box = $('links');
+  box.innerHTML = '';
+  if (!/^https?:\/\/(www\.|vm\.|vt\.)?tiktok\.com\/.+/i.test(url)) { msg.textContent = 'URL TikTok tidak valid.'; return; }
+  this.disabled = true; msg.textContent = 'Mengambil data...';
+  try {
+    var res = await fetch('https://www.tikwm.com/api/?url=' + encodeURIComponent(url));
+    var d = (await res.json()).data;
+    if (!d) throw new Error('kosong');
+    [['Download Video', d.play || d.wmplay, 'mp4'], ['Download Audio', d.music, 'mp3']].forEach(function (x) {
+      if (!x[1]) return;
+      var b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = x[0];
+      b.onclick = function () { save(new URL(x[1], 'https://www.tikwm.com').href, 'tiktok-' + Date.now() + '.' + x[2]); };
+      box.appendChild(b);
+    });
+    msg.textContent = d.title || 'Siap diunduh.';
+  } catch (e) { msg.textContent = 'Gagal mengambil data. Coba lagi nanti.'; }
+  this.disabled = false;
+};
+
+})();
+</script>
+</body>
+</html>

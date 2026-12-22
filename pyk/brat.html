@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brat Generator | InuuTyzDev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  textarea, select { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .85rem 1rem; }
+  textarea { min-height: 7.5rem; resize: vertical; box-shadow: var(--shadow); }
+  textarea:focus, select:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .themes { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .theme-opt { display: inline-flex; align-items: center; gap: .55rem; font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .theme-opt .sw { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); }
+  .theme-opt[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; }
+  #cv { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <span class="chip lemon" style="width:fit-content">Tools &amp; Utility</span>
+    <h1>Brat Generator</h1>
+    <p>Ketik teks, pilih tema, lalu unduh gambar bergaya brat 1000×1000. Semua diproses di browser kamu, tanpa server.</p>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="field">
+        <label for="txt">Teks</label>
+        <textarea id="txt" maxlength="300">Brat Canvas 🎨</textarea>
+      </div>
+      <div class="field">
+        <span class="lbl">Tema</span>
+        <div class="themes" id="themes">
+          <button type="button" class="theme-opt" data-theme="white" aria-pressed="true"><span class="sw" style="background:#fff"></span>Putih</button>
+          <button type="button" class="theme-opt" data-theme="green" aria-pressed="false"><span class="sw" style="background:#8ace00"></span>Hijau</button>
+          <button type="button" class="theme-opt" data-theme="black" aria-pressed="false"><span class="sw" style="background:#000"></span>Hitam</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="blur">Blur</label>
+        <select id="blur">
+          <option value="0">0 (tajam)</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="dl"><i class="fas fa-download"></i>&nbsp;Unduh PNG</button>
+    </div>
+
+    <div>
+      <div class="preview"><canvas id="cv" width="1000" height="1000" aria-label="Pratinjau gambar brat"></canvas></div>
+      <p class="note">Font Arial Narrow dimuat dari GitHub. Jika gagal, browser memakai font sempit bawaan. Emoji memakai emoji bawaan perangkat.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SIZE = 1000, PAD = 80, GAP = 20;
+  var THEMES = { black: { bg: '#000000', text: '#ffffff' }, white: { bg: '#ffffff', text: '#000000' }, green: { bg: '#8ace00', text: '#000000' } };
+  var FAMILY = "ArialNarrowBrat, 'Arial Narrow', 'Liberation Sans Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif";
+  var FONT_URL = 'https://raw.githubusercontent.com/Ditzzx-vibecoder/Assets/main/Font/ARIALN.ttf';
+
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var txt = document.getElementById('txt'), blurSel = document.getElementById('blur');
+  var theme = 'white', raf = 0;
+
+  function font(px) { return px + 'px ' + FAMILY; }
+  function wrap(text, fs, maxW) {
+    ctx.font = font(fs);
+    var words = text.split(' '), lines = [], cur = '';
+    words.forEach(function (w) {
+      var test = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else { cur = test; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function fits(text, fs, maxW, maxH) {
+    var lines = wrap(text, fs, maxW);
+    var longest = Math.max.apply(null, text.split(' ').map(function (w) { return ctx.measureText(w).width; }));
+    return longest <= maxW && lines.length * (fs + GAP) - GAP <= maxH;
+  }
+  function bestSize(text, maxW, maxH) {
+    var lo = 10, hi = 700, best = lo;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      ctx.font = font(mid);
+      if (fits(text, mid, maxW, maxH)) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    return best;
+  }
+  function render() {
+    var t = THEMES[theme] || THEMES.white;
+    var text = (txt.value || '').replace(/\s+/g, ' ').trim();
+    var maxW = SIZE - PAD * 2, maxH = SIZE - PAD * 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.filter = 'none';
+    ctx.fillStyle = t.bg; ctx.fillRect(0, 0, SIZE, SIZE);
+    if (!text) return;
+    var fs = bestSize(text, maxW, maxH), lines = wrap(text, fs, maxW);
+    ctx.fillStyle = t.text; ctx.font = font(fs);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    var blur = parseInt(blurSel.value, 10) || 0;
+    if (blur > 0) ctx.filter = 'blur(' + blur + 'px)';
+    var total = lines.length * (fs + GAP) - GAP, y = (SIZE - total) / 2;
+    lines.forEach(function (l) { ctx.fillText(l, PAD, y); y += fs + GAP; });
+    ctx.filter = 'none';
+  }
+  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+
+  txt.addEventListener('input', schedule);
+  blurSel.addEventListener('change', schedule);
+  document.getElementById('themes').addEventListener('click', function (e) {
+    var b = e.target.closest('.theme-opt'); if (!b) return;
+    theme = b.dataset.theme;
+    document.querySelectorAll('.theme-opt').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    schedule();
+  });
+  document.getElementById('dl').addEventListener('click', function () {
+    render();
+    cv.toBlob(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'brat-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }, 'image/png');
+  });
+
+  // Tombol kembali: pakai riwayat jika datang dari situs ini, kalau tidak ke daftar proyek
+  document.getElementById('backBtn').addEventListener('click', function () {
+    var same = document.referrer && document.referrer.indexOf(location.origin) === 0 && location.origin !== 'null';
+    if (same && history.length > 1) history.back(); else location.href = '../index.html#/proyek';
+  });
+
+  render();
+  try {
+    var face = new FontFace('ArialNarrowBrat', 'url(' + FONT_URL + ')');
+    face.load().then(function (f) { document.fonts.add(f); schedule(); }).catch(function () {});
+  } catch (e) {}
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+})();
+</script>
+</body>
+</html>

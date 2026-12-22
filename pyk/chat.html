@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Chat Mockup | InuuTyzDev</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../assets/theme.css">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .back-btn { display: inline-flex; align-items: center; gap: .6rem; font: inherit; font-weight: 700; padding: .65rem 1.2rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease; }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: scale(.97); }
+  .head { padding-block: 1rem 2rem; display: grid; gap: .8rem; }
+  .head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); max-width: 52ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-bottom: clamp(3rem, 7vw, 5rem); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { display: grid; gap: 1.25rem; }
+  .field { display: grid; gap: .55rem; }
+  .field > label, .field > .lbl { font-weight: 800; font-size: var(--fs-small); }
+  select, input[type=file] { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+  select:focus, input:focus { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--indigo); }
+  .seg { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .seg button { font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  .preview { border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; background: var(--card); line-height: 0; min-height: 8rem; }
+  .preview canvas { width: 100%; height: auto; display: block; }
+  .note { margin: .8rem 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+</style>
+<style>
+  .tpl-grid { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tpl-grid button { font: inherit; font-weight: 700; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .tpl-grid button[aria-pressed="true"] { background: var(--lemon); color: #14123b; box-shadow: var(--shadow); }
+  input[type=text], textarea { width: 100%; font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
+  textarea { min-height: 6rem; resize: vertical; }
+  .check { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+  .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--indigo); }
+  .warn { display: none; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; background: var(--lemon); color: #14123b; font-size: var(--fs-small); line-height: 1.5; }
+  .preview { max-width: 520px; }
+</style>
+</head>
+<body>
+<div class="wrap bar">
+  <button type="button" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i>Kembali</button>
+  <a class="back-btn" href="../index.html#/proyek">Semua Proyek</a>
+</div>
+<main class="wrap">
+  <div class="head">
+    <span class="chip coral" style="width:fit-content">Mockup Generator</span>
+    <h1>Chat Mockup</h1>
+    <p>Buat tangkapan layar chat bergaya iPhone atau WhatsApp. Ini hanya mockup untuk konten dan desain, bukan bukti percakapan asli.</p>
+  </div>
+  <div class="layout">
+    <div class="panel">
+      <div class="field"><span class="lbl">Gaya</span><div class="tpl-grid" id="styles"></div></div>
+      <div id="fields" class="panel"></div>
+      <div class="warn" id="warn">Gambar latar gagal dimuat (tidak ada internet atau diblokir). Unggah gambar latar sendiri:
+        <input type="file" id="upl" accept="image/*" style="margin-top:.6rem"></div>
+      <button type="button" class="btn btn-primary btn-block" id="dl"><i class="fas fa-download"></i>&nbsp;Unduh PNG</button>
+    </div>
+    <div>
+      <div class="preview"><canvas id="cv" width="600" height="900" aria-label="Pratinjau chat"></canvas></div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var INTER = "Inter, 'Plus Jakarta Sans', system-ui, sans-serif";
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function wrap(ctx, text, maxW) {
+    var words = String(text).split(" "), lines = [], cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      if (word.indexOf("\n") >= 0) {
+        var parts = word.split("\n");
+        for (var j = 0; j < parts.length; j++) {
+          var t = cur + (cur ? " " : "") + parts[j];
+          if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = parts[j]; } else cur = t;
+          if (j < parts.length - 1) { lines.push(cur); cur = ""; }
+        }
+        continue;
+      }
+      var test = cur + (cur ? " " : "") + word;
+      if (ctx.measureText(test).width > maxW && i > 0) { lines.push(cur); cur = word; } else cur = test;
+    }
+    if (cur) lines.push(cur); return lines;
+  }
+  function nowTime() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2); }
+
+  // ---------- Gaya 1: iPhone Quote (port dari skrip IQC) ----------
+  function renderIQC(cv, ctx, v, imgs) {
+    var BG_W = 906, BG_H = 1736, SX = BG_W / 1080, SY = BG_H / 2280;
+    cv.width = BG_W; cv.height = BG_H;
+    ctx.drawImage(imgs.bg, 0, 0, BG_W, BG_H);
+    var bubbleColor = "#ffc5d5", textColor = "#111111", timeColor = "#5e4146", tickColor = "#8c1d2c";
+    var fontSize = Math.round(45 * SX), bubbleWidth = Math.round(746 * SX);
+    var rightPadding = Math.round(80 * SX), textPaddingX = Math.round(36 * SX), paddingTop = Math.round(28 * SY), paddingBottom = Math.round(28 * SY);
+    var bRadius = Math.round(32 * SX), menuTop = Math.round(1276 * SY), timeFS = Math.round(23 * SX);
+    var time = v.jam || nowTime();
+    ctx.font = "600 " + timeFS + "px " + INTER;
+    var tw = ctx.measureText(time).width, ticksW = Math.round(34 * SX), tsW = tw + ticksW + Math.round(12 * SX), tsH = timeFS;
+    var limitW = bubbleWidth - textPaddingX * 2;
+    ctx.font = "500 " + fontSize + "px " + INTER;
+    var lines = wrap(ctx, v.teks, limitW);
+    var lw = lines.map(function (l) { return ctx.measureText(l).width; }), maxLW = Math.max.apply(null, lw.concat([0]));
+    var bw = 0, onNew = false, minB = Math.round(280 * SX), gapT = Math.round(35 * SX);
+    if (lines.length === 1) bw = maxLW + textPaddingX * 2 + tsW + gapT;
+    else {
+      var last = lw[lines.length - 1] || 0;
+      if (last + tsW + gapT <= maxLW) bw = maxLW + textPaddingX * 2;
+      else if (last + tsW + gapT <= limitW) bw = last + tsW + gapT + textPaddingX * 2;
+      else { bw = maxLW + textPaddingX * 2; onNew = true; }
+    }
+    if (bw < minB) bw = minB; if (bw > bubbleWidth) bw = bubbleWidth;
+    var bx = BG_W - bw - rightPadding, lineGap = Math.round(12 * SY);
+    var textH = lines.length * fontSize + (lines.length - 1) * lineGap;
+    var bh = onNew ? paddingTop + textH + Math.round(16 * SY) + tsH + paddingBottom : paddingTop + textH + paddingBottom;
+    var by = menuTop - bh - Math.round(28 * SY);
+    ctx.save(); ctx.translate(20, 0);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.05)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; ctx.fillStyle = bubbleColor;
+    rr(ctx, bx, by, bw, bh, bRadius); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(bx + bw - Math.round(15 * SX), by + bh - 5); ctx.lineTo(bx + bw + Math.round(10 * SX), by + bh - 5);
+    ctx.quadraticCurveTo(bx + bw + Math.round(2 * SX), by + bh - Math.round(20 * SY), bx + bw - Math.round(1 * SX), by + bh - Math.round(32 * SY));
+    ctx.closePath(); ctx.fillStyle = bubbleColor; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = textColor; ctx.font = "400 " + fontSize + "px " + INTER; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], bx + textPaddingX, by + paddingTop + i * (fontSize + lineGap) + fontSize / 2);
+    ctx.restore();
+    ctx.save();
+    var tX = bx + bw - textPaddingX - tsW, tY;
+    if (onNew) tY = by + bh - paddingBottom - tsH + Math.round(4 * SY);
+    else { var lt = by + paddingTop + (lines.length - 1) * (fontSize + lineGap); tY = lt + fontSize - tsH + Math.round(2 * SY); }
+    ctx.fillStyle = timeColor; ctx.font = "600 " + timeFS + "px " + INTER; ctx.textBaseline = "top"; ctx.fillText(time, tX, tY);
+    var tkX = tX + tw + Math.round(10 * SX), t = function (n) { return Math.round(n * SX); }, tkY = tY + timeFS / 2 - t(8);
+    ctx.strokeStyle = tickColor; ctx.lineWidth = 3.6 * SX; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(tkX, tkY + t(8)); ctx.lineTo(tkX + t(6), tkY + t(14)); ctx.lineTo(tkX + t(16), tkY + t(2)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tkX + t(7), tkY + t(8)); ctx.lineTo(tkX + t(13), tkY + t(14)); ctx.lineTo(tkX + t(23), tkY + t(2)); ctx.stroke();
+    ctx.restore();
+    if (v.reaksi) {
+      var emojis = ["\uD83D\uDC4D", "\u2764\uFE0F", "\uD83D\uDE02", "\uD83D\uDE2E", "\uD83D\uDE22", "\uD83D\uDE4F"];
+      var spacing = Math.round(110 * SX), esize = Math.round(90 * SX), startPad = Math.round(52 * SX), plusW = Math.round(80 * SX), rxH = Math.round(160 * SX);
+      var rxW = startPad + (emojis.length - 1) * spacing + spacing * 0.5 + plusW + startPad * 0.5;
+      var rxX = bx + bw - rxW + Math.round(15 * SX), rxY = by - rxH - 15;
+      ctx.save();
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.10)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 16; ctx.fillStyle = "#FFFFFF";
+      rr(ctx, rxX, rxY, rxW, rxH, rxH / 2); ctx.fill(); ctx.restore();
+      var cy = rxY + rxH / 2; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = Math.round(esize * 0.85) + "px sans-serif"; ctx.fillStyle = "#000";
+      emojis.forEach(function (e, k) { ctx.fillText(e, rxX + startPad + k * spacing, cy + 2); });
+      var px = rxX + startPad + (emojis.length - 1) * spacing + Math.round(90 * SX), pr = Math.round(38 * SX), arm = Math.round(13 * SX);
+      ctx.beginPath(); ctx.arc(px, cy, pr, 0, Math.PI * 2); ctx.fillStyle = "#E5E5EA"; ctx.fill();
+      ctx.strokeStyle = "#8E8E93"; ctx.lineWidth = 4.5 * SX; ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo(px - arm, cy); ctx.lineTo(px + arm, cy); ctx.moveTo(px, cy - arm); ctx.lineTo(px, cy + arm); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Gaya 2: WA Quote (port dari skrip waquote) ----------
+  var WA_THEMES = { dark: { bubble: "#242625", text: "#f1f3f5", phone: "#7a8285", time: "#aeb4b8" }, light: { bubble: "#ffffff", text: "#2f3032", phone: "#767a7b", time: "#767a7b" } };
+  var WA_UC_DARK = ["#25d366", "#53bdeb", "#ffb02e", "#ff6b81", "#b197fc", "#63e6be", "#ffd43b", "#74c0fc", "#f783ac", "#69db7c"];
+  var WA_UC_LIGHT = ["#1fa855", "#1070e0", "#d97706", "#dc2626", "#9333ea", "#db2777", "#0d9488", "#b45309"];
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function drawCover(ctx, img, W, H) {
+    var ia = img.width / img.height, ca = W / H, sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (ia > ca) { sw = img.height * ca; sx = (img.width - sw) / 2; } else { sh = img.width / ca; sy = (img.height - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  }
+  function waBubble(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + 26); ctx.quadraticCurveTo(x - 4, y + 10, x - 18, y + 4);
+    ctx.quadraticCurveTo(x - 22, y + 2, x - 20, y); ctx.quadraticCurveTo(x - 10, y, x + r, y); ctx.closePath();
+  }
+  function renderWA(cv, ctx, v, imgs) {
+    var mode = v.mode === "terang" ? "light" : "dark", th = WA_THEMES[mode], W = 1024;
+    var hasImage = !!imgs.photo, hasTag = !!v.tag.trim(), text = v.teks.trim(), username = v.nama.trim() || "~ Someone", phone = v.telp.trim();
+    var us = 31, ps = 29, tgs = 29, txs = 40, tms = 29;
+    var uF = "500 " + us + "px " + INTER, pF = "400 " + ps + "px " + INTER, tgF = "400 " + tgs + "px " + INTER, txF = "400 " + txs + "px " + INTER, tmF = "400 " + tms + "px " + INTER;
+    var bX = 108, bY = 60, bR = 24, padX = 38, padR = 36, lineH = 56, avS = 72, avX = 12, avY = bY;
+    var time = v.jam || nowTime();
+    var m = document.createElement("canvas").getContext("2d");
+    m.font = uF; var uW = m.measureText(username).width; m.font = pF; var pW = m.measureText(phone).width;
+    m.font = tgF; var tgW = hasTag ? m.measureText(v.tag).width : 0; m.font = tmF; var tmW = m.measureText(time).width;
+    var minHead = uW + 40 + pW + padX + padR, minTag = hasTag ? tgW + padX + padR : 0;
+    var maxB = W - bX - 24, textRight = bX + maxB - padR - 18, cX = bX + padX - 5, textMaxW = Math.max(260, textRight - cX);
+    m.font = txF;
+    var lines = text ? wrap(m, text, textMaxW) : [], hasCap = lines.length > 0, bW = maxB;
+    if (!hasImage) {
+      var mx = 0; lines.forEach(function (l) { var w = m.measureText(l).width; if (w > mx) mx = w; });
+      var need = mx + padX + padR + 25; if (lines.length === 1) need += tmW + 15;
+      bW = Math.max(need, minHead, minTag); if (bW > maxB) bW = maxB;
+    }
+    var phoneX = bX + bW - pW - padR, timeX = bX + bW - 20;
+    var iAX = bX + 8, iAW = bW - 16, iDH = 0;
+    if (hasImage) iDH = Math.round(iAW / (imgs.photo.width / imgs.photo.height));
+    var headY, tagY, headH;
+    if (hasTag) { headY = bY + 52; tagY = headY + 43; headH = 130; } else { headH = 76; headY = bY + 34; }
+    var imgBot = hasImage ? (hasCap ? 20 : 8) : 0, imgBlock = hasImage ? iDH + imgBot : 0, textBlock = lines.length * lineH;
+    var timeRow = (!hasImage && hasCap) ? 26 : 0, botPad = hasImage ? (hasCap ? 20 : 8) : 0;
+    var bH = Math.max(100, headH + imgBlock + textBlock + timeRow + botPad), imgY = bY + headH;
+    var textStartY = hasImage ? imgY + iDH + imgBot + lineH / 2 - 6 : bY + headH + txs / 2 + 2;
+    var H = Math.round(bY + bH + 70);
+    cv.width = W; cv.height = H;
+    drawCover(ctx, imgs.bg, W, H);
+    ctx.fillStyle = th.bubble; waBubble(ctx, bX, bY, bW, bH, bR); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(avX + avS / 2, avY + avS / 2, avS / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+    if (imgs.avatar) { var d = Math.min(imgs.avatar.width, imgs.avatar.height); ctx.drawImage(imgs.avatar, (imgs.avatar.width - d) / 2, (imgs.avatar.height - d) / 2, d, d, avX, avY, avS, avS); }
+    else { ctx.fillStyle = "#6b7280"; ctx.fillRect(avX, avY, avS, avS); ctx.fillStyle = "#fff"; ctx.font = "600 34px " + INTER; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText((username.replace(/^~\s*/, "")[0] || "?").toUpperCase(), avX + avS / 2, avY + avS / 2 + 2); }
+    ctx.restore();
+    var pal = mode === "light" ? WA_UC_LIGHT : WA_UC_DARK;
+    ctx.textAlign = "left"; ctx.textBaseline = hasTag ? "alphabetic" : "middle";
+    ctx.font = uF; ctx.fillStyle = pal[hashStr(username) % pal.length]; ctx.fillText(username, cX, headY);
+    ctx.font = pF; ctx.fillStyle = th.phone; ctx.fillText(phone, phoneX, headY);
+    if (hasTag) { ctx.textBaseline = "alphabetic"; ctx.font = tgF; ctx.fillStyle = th.phone; ctx.fillText(v.tag, cX, tagY); }
+    if (hasImage) { ctx.save(); rr(ctx, iAX, imgY, iAW, iDH, 20); ctx.clip(); ctx.drawImage(imgs.photo, iAX, imgY, iAW, iDH); ctx.restore(); }
+    ctx.font = txF; ctx.fillStyle = th.text; ctx.textBaseline = "middle";
+    lines.forEach(function (l, i) { ctx.fillText(l, cX, textStartY + i * lineH); });
+    ctx.font = tmF; ctx.textBaseline = "alphabetic";
+    if (hasImage && !hasCap) {
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "right"; ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 4; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1;
+      ctx.fillText(time, iAX + iAW - 20, imgY + iDH - 18); ctx.restore();
+    } else { ctx.fillStyle = th.time; ctx.textAlign = "right"; ctx.fillText(time, timeX, bY + bH - (!hasImage ? 13 : 16)); }
+  }
+
+  var STYLES = [
+    { id: "iqc", nama: "iPhone Quote", render: renderIQC,
+      bg: { file: "iqc.png", urls: ["https://raw.githubusercontent.com/ryyntwx/allimagerin/refs/heads/main/Iqcbyrin.png"] },
+      fields: [{ id: "teks", label: "Teks", type: "area", val: "Kesendirian adalah teman terbaik ku\uD83D\uDE02\uD83D\uDE02" }, { id: "jam", label: "Jam (kosong = sekarang)", val: "22.54" }, { id: "reaksi", label: "Tampilkan bar reaksi emoji", type: "check", val: true }] },
+    { id: "wa", nama: "WA Quote", render: renderWA,
+      bg: function (v) { return v.mode === "terang" ? { file: "wa-light.jpeg", urls: ["https://cdn.jsdelivr.net/gh/Ditzzx-vibecoder/Assets@main/Font/sisis.jpeg"] } : { file: "wa-dark.jpeg", urls: ["https://cdn.jsdelivr.net/gh/Ditzzx-vibecoder/Assets@main/Image/hoh.jpeg"] }; },
+      fields: [{ id: "nama", label: "Nama", val: "~ Someone" }, { id: "telp", label: "Nomor", val: "+62 838-2312-6543" }, { id: "tag", label: "Tag (opsional)", val: "suaminya rosiee" },
+        { id: "teks", label: "Teks", type: "area", val: "Perkenalkan ini tuh my gwh mbg ya \uD83C\uDF39" }, { id: "jam", label: "Jam (kosong = sekarang)", val: "" },
+        { id: "mode", label: "Mode", type: "select", opts: ["gelap", "terang"], val: "gelap" },
+        { id: "avatar", label: "Foto profil (opsional)", type: "file" }, { id: "photo", label: "Gambar di bubble (opsional)", type: "file" }] }
+  ];
+
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var stylesBox = document.getElementById("styles"), fieldsBox = document.getElementById("fields");
+  var warn = document.getElementById("warn"), note = document.getElementById("note");
+  var cur = STYLES[0], bgImg = null, userBg = null, extra = {}, cache = {}, raf = 0;
+
+  function loadImg(src) { return new Promise(function (res, rej) { var im = new Image(); im.crossOrigin = "anonymous"; im.onload = function () { res(im); }; im.onerror = function () { rej(new Error(src)); }; im.src = src; }); }
+  function loadBg(b) {
+    var key = b.file; if (cache[key]) return Promise.resolve(cache[key]);
+    var p = Promise.reject(); ["template/" + b.file].concat(b.urls).forEach(function (u) { p = p.catch(function () { return loadImg(u); }); });
+    return p.then(function (im) { cache[key] = im; return im; });
+  }
+  function values() {
+    var v = {};
+    cur.fields.forEach(function (f) { var el = document.getElementById("f_" + f.id); if (f.type === "check") v[f.id] = el.checked; else if (f.type !== "file") v[f.id] = el.value; });
+    return v;
+  }
+  function currentBgSpec(v) { return typeof cur.bg === "function" ? cur.bg(v) : cur.bg; }
+  function render() {
+    var v = values();
+    if (!bgImg) { cv.width = 600; cv.height = 900; ctx.fillStyle = "#e8e6ff"; ctx.fillRect(0, 0, 600, 900); return; }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    cur.render(cv, ctx, v, { bg: bgImg, avatar: extra.avatar || null, photo: extra.photo || null });
+  }
+  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+  function refreshBg() {
+    var spec = currentBgSpec(values()), mine = cur, token = spec.file;
+    bgImg = userBg && userBg.style === cur.id + ":" + token ? userBg.img : null; warn.style.display = "none";
+    if (bgImg) { render(); return; }
+    note.textContent = "Memuat latar..."; render();
+    loadBg(spec).then(function (im) { if (cur !== mine) return; bgImg = im; note.textContent = mine.nama; render(); })
+      .catch(function () { if (cur !== mine) return; note.textContent = "Latar tidak termuat."; warn.style.display = "block"; });
+  }
+  function selectStyle(s) {
+    cur = s; extra = {}; document.querySelectorAll("#styles button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === s.id ? "true" : "false"); });
+    fieldsBox.innerHTML = "";
+    s.fields.forEach(function (f) {
+      var d = document.createElement("div"), lab = document.createElement("label"), el;
+      lab.textContent = f.label; lab.htmlFor = "f_" + f.id;
+      if (f.type === "area") { el = document.createElement("textarea"); el.value = f.val; el.maxLength = 400; }
+      else if (f.type === "select") { el = document.createElement("select"); f.opts.forEach(function (o) { var op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op); }); el.value = f.val; }
+      else if (f.type === "check") { d.className = "check"; el = document.createElement("input"); el.type = "checkbox"; el.checked = !!f.val; }
+      else if (f.type === "file") { el = document.createElement("input"); el.type = "file"; el.accept = "image/*"; }
+      else { el = document.createElement("input"); el.type = "text"; el.value = f.val; el.maxLength = 80; }
+      el.id = "f_" + f.id;
+      if (f.type === "file") el.addEventListener("change", function () {
+        var file = el.files && el.files[0]; if (!file) { delete extra[f.id]; schedule(); return; }
+        var u = URL.createObjectURL(file); loadImg(u).then(function (im) { extra[f.id] = im; schedule(); });
+      });
+      else el.addEventListener(f.type === "select" || f.type === "check" ? "change" : "input", function () { if (f.id === "mode") refreshBg(); else schedule(); });
+      if (f.type === "check") { d.appendChild(el); d.appendChild(lab); } else { d.className = "field"; d.appendChild(lab); d.appendChild(el); }
+      fieldsBox.appendChild(d);
+    });
+    refreshBg();
+  }
+  STYLES.forEach(function (s) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = s.nama; b.dataset.id = s.id;
+    b.addEventListener("click", function () { selectStyle(s); }); stylesBox.appendChild(b);
+  });
+  document.getElementById("upl").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    loadImg(URL.createObjectURL(f)).then(function (im) { userBg = { style: cur.id + ":" + currentBgSpec(values()).file, img: im }; bgImg = im; warn.style.display = "none"; render(); });
+  });
+  document.getElementById("dl").addEventListener("click", function () {
+    render();
+    cv.toBlob(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "chat-" + cur.id + "-" + Date.now() + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }, "image/png");
+  });
+  document.getElementById("backBtn").addEventListener("click", function () {
+    var same = document.referrer && document.referrer.indexOf(location.origin) === 0 && location.origin !== "null";
+    if (same && history.length > 1) history.back(); else location.href = "../index.html#/proyek";
+  });
+  selectStyle(STYLES[0]);
+})();
+</script>
+</body>
+</html>
