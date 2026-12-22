@@ -112,6 +112,14 @@ function wireSliders() {
   }));
 }
 
+// UBAH SESUAI KONDISI ASLI: linimasa dan hal yang sedang dikerjakan
+const LINIMASA = [
+  ['2025', 'Mulai membangun web', 'Belajar merancang website dengan bantuan AI.'],
+  ['2026', 'Proyek & klien', 'Mengerjakan 25+ proyek dan melayani 20+ klien.'],
+  ['Sekarang', 'Terus bereksperimen', 'Membangun tools yang bisa langsung dipakai di browser.'],
+];
+const SEDANG = ['Menambah tools di portofolio', 'Memperdalam JavaScript'];
+
 function viewTentang() {
   const skills = SKILLS.map(([ic, t, d, chips, col]) => `
     <article class="card hover"><div class="card-body">
@@ -123,9 +131,15 @@ function viewTentang() {
   return `
   <section class="section">
     <div class="wrap" style="display:grid;gap:3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center">
-      <div style="justify-self:center;position:relative;width:min(100%,430px)">
-        <div style="position:absolute;inset:0;transform:translate(14px,14px) rotate(3deg);background:var(--coral);border:2px solid var(--line);border-radius:44px"></div>
-        <div style="position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:44px;overflow:hidden;background:var(--card)"><img src="https://files.catbox.moe/xzll04.png" alt="Foto profil" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="kartu" id="kartu">
+        <svg aria-hidden="true"><path/></svg>
+        <div class="kartu-card" tabindex="0" role="button" aria-label="Kartu profil, tekan untuk membalik">
+          <div class="kartu-inner">
+            <div class="kartu-face"><img src="https://files.catbox.moe/xzll04.png" alt="Foto profil" draggable="false"></div>
+            <div class="kartu-face kartu-back"><h3>InuuTyzDev</h3><p>Developer Modal Ai</p></div>
+          </div>
+        </div>
+        <span class="kartu-hint">tarik kartunya · ketuk untuk membalik</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.5rem">
         <span class="chip lemon" style="align-self:flex-start">Era Baru Development</span>
@@ -150,6 +164,18 @@ function viewTentang() {
   <section class="section" style="padding-top:0"><div class="wrap">
     ${sliderHead('Tulisan Terbaru', 'slider-blog')}
     <div class="slider" id="slider-blog">${databaseBlog.slice(0, 3).map(p => blogCard(p, false)).join('')}${moreSlide('#/blog', 'Lihat Semua Artikel')}</div>
+  </div></section>
+  <section class="section" style="padding-top:0"><div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:3rem">
+    <div style="display:flex;flex-direction:column;gap:1rem"><h2>Perjalanan</h2>
+      ${LINIMASA.map(([w, t, d]) => `<article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${t}</h3><p class="muted">${d}</p></div></article>`).join('')}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;align-self:start"><h2>Sedang Dikerjakan</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem">${SEDANG.map(s => `<span class="chip mint">${s}</span>`).join('')}</div>
+    </div>
+  </div></section>
+  <section class="section" style="padding-top:0"><div class="wrap" style="display:grid;gap:1rem;justify-items:center;text-align:center">
+    <h2>Punya ide proyek?</h2><p class="lead">Ceritakan kebutuhanmu, kita wujudkan bersama.</p>
+    <a href="#/kontak" class="btn btn-primary">Hubungi Saya</a>
   </div></section>`;
 }
 
@@ -282,7 +308,7 @@ function notFound(msg, href, label) {
 /* ================================ ROUTER ================================ */
 const ROUTES = [
   { re: /^\/$/, nav: 'home', home: true, title: 'InuuTyzDev - Portfolio', render: viewHome },
-  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: wireSliders },
+  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); } },
   { re: /^\/proyek$/, nav: 'proyek', title: 'Semua Proyek | InuuTyzDev',
     render: () => viewList({ title: 'Semua Proyek', lead: 'Kumpulan proyek terbaru: website, tools, dan utilitas yang saya bangun.', searchLabel: 'Cari proyek', placeholder: 'Cari proyek...', empty: 'Proyek tidak ditemukan. Coba kata kunci lain.', cats: [['Semua', 'Semua'], ['Website', 'Website'], ['Tools', 'Tools & Utility']] }),
     after: () => wireList(databaseProyek, (p, v) => p.nama.toLowerCase().includes(v) || p.layanan.toLowerCase().includes(v), proyekCard) },
