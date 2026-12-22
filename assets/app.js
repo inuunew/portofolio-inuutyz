@@ -183,7 +183,7 @@ function viewTentang() {
       <h3>${t}</h3><p class="muted grow">${d}</p>
       <div style="display:flex;flex-wrap:wrap;gap:.5rem">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
     </div></article>`).join('');
-  const stat = (n, l, bg) => `<div class="card" style="background:var(--${bg});color:#14123b"><div class="card-body" style="text-align:center;gap:.2rem"><b style="font:800 clamp(3.2rem,7vw,4.5rem)/1 var(--font-head)">${n}</b><span style="font-weight:700;font-size:1.2rem">${l}</span></div></div>`;
+  const stat = (n, l, bg) => `<div class="card" style="background:var(--${bg});color:#14123b"><div class="card-body" style="text-align:center;gap:.2rem"><b data-angka style="font:800 clamp(3.2rem,7vw,4.5rem)/1 var(--font-head)">${n}</b><span style="font-weight:700;font-size:1.2rem">${l}</span></div></div>`;
   return `
   <section class="section">
     <div class="wrap" style="display:grid;gap:3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center">
@@ -191,13 +191,13 @@ function viewTentang() {
       <div style="display:flex;flex-direction:column;gap:1.5rem">
         <span class="chip lemon" style="align-self:flex-start">Era Baru Development</span>
         <h1 style="font-size:var(--fs-h2)">Cerdas Berinovasi dengan <span class="mark">Developer Modal Ai</span></h1>
-        <p class="lead">Selama 1 tahun terakhir, saya telah membuktikan bahwa kreativitas tidak memiliki batas. Sebagai sosok di balik <strong style="color:var(--ink)">Developer Modal Ai</strong>, saya menggabungkan visi manusia dengan kekuatan kecerdasan buatan untuk membangun solusi digital yang cepat, tepat, dan fungsional.</p>
-        <p class="muted" style="max-width:62ch">Saya percaya bahwa masa depan pengembangan web terletak pada kolaborasi. Dengan dukungan teknologi AI terbaru, saya mampu mengeksekusi berbagai proyek—dari profil perusahaan hingga aplikasi web—dengan efisiensi tinggi, memastikan setiap baris kode bekerja optimal untuk kebutuhan Anda.</p>
+        <p class="lead">Selama 2 tahun terakhir, saya sudah membuktikan sendiri kalau kreativitas itu nggak ada batasnya. Sebagai sosok di balik <strong style="color:var(--ink)">Developer Modal Ai</strong>, saya memadukan ide saya dengan kekuatan kecerdasan buatan untuk membangun solusi digital yang cepat, tepat, dan fungsional.</p>
+        <p class="muted" style="max-width:62ch">Saya percaya masa depan pengembangan web ada di kolaborasi. Dibantu teknologi AI terbaru, saya bisa mengerjakan berbagai proyek, mulai dari profil perusahaan sampai aplikasi web, dengan lebih efisien. Setiap baris kodenya saya pastikan bekerja optimal sesuai kebutuhanmu.</p>
         <div><a href="#/kontak" class="btn btn-primary"><i class="fas fa-bolt"></i>Hubungi Saya</a></div>
       </div>
     </div>
   </section>
-  <section style="padding-bottom:clamp(3rem,6vw,5rem)"><div class="wrap grid g3">${stat('25+', 'Proyek', 'lemon')}${stat('1+', 'Tahun', 'mint')}${stat('20+', 'Klien', 'coral')}</div></section>
+  <section style="padding-bottom:clamp(3rem,6vw,5rem)"><div class="wrap grid g3">${stat('25+', 'Proyek', 'lemon')}${stat('2+', 'Tahun', 'mint')}${stat('20+', 'Klien', 'coral')}</div></section>
   <section class="section" style="background:var(--card);border-block:2px solid var(--line)">
     <div class="wrap">
       <div style="max-width:640px;margin-bottom:3rem"><h2>Keahlian &amp; Teknologi</h2><p class="lead" style="margin-top:1rem">Alat dan keahlian yang saya pakai untuk membangun website dari ide sampai online.</p></div>
@@ -257,6 +257,23 @@ function wireCarousel(box) {
     if (e.key === 'ArrowRight') tampilkan(aktif + 1);
   });
   tampilkan(0);
+}
+
+function wireAngka() { // angka statistik menghitung naik saat terlihat
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, akhir = parseInt(el.textContent, 10), akhiran = el.textContent.replace(/\d+/, '');
+    const mulai = performance.now();
+    const jalan = now => {
+      const t = Math.min(1, (now - mulai) / 1200);
+      el.textContent = Math.round(akhir * (1 - Math.pow(1 - t, 3))) + akhiran;
+      if (t < 1) requestAnimationFrame(jalan);
+    };
+    requestAnimationFrame(jalan);
+  }), { threshold: .6 });
+  document.querySelectorAll('[data-angka]').forEach(el => io.observe(el));
 }
 
 function wireLinimasa() {
@@ -421,7 +438,7 @@ function notFound(msg, href, label) {
 /* ================================ ROUTER ================================ */
 const ROUTES = [
   { re: /^\/$/, nav: 'home', home: true, title: 'InuuTyzDev - Portfolio', render: viewHome },
-  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); document.querySelectorAll('.keahlian').forEach(wireCarousel); wireSertifikat(); wireLinimasa(); } },
+  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); document.querySelectorAll('.keahlian').forEach(wireCarousel); wireSertifikat(); wireLinimasa(); wireAngka(); } },
   { re: /^\/proyek$/, nav: 'proyek', title: 'Semua Proyek | InuuTyzDev',
     render: () => viewList({ title: 'Semua Proyek', lead: 'Kumpulan proyek terbaru: website, tools, dan utilitas yang saya bangun.', searchLabel: 'Cari proyek', placeholder: 'Cari proyek...', empty: 'Proyek tidak ditemukan. Coba kata kunci lain.', cats: [['Semua', 'Semua'], ['Website', 'Website'], ['Tools', 'Tools & Utility']] }),
     after: () => wireList(databaseProyek, (p, v) => p.nama.toLowerCase().includes(v) || p.layanan.toLowerCase().includes(v), proyekCard) },
