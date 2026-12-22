@@ -135,7 +135,7 @@ function viewTentang() {
         <svg aria-hidden="true"><path/></svg>
         <div class="kartu-card" tabindex="0" role="button" aria-label="Kartu profil, tekan untuk membalik">
           <div class="kartu-inner">
-            <div class="kartu-face"><img src="https://files.catbox.moe/xzll04.png" alt="Foto profil" draggable="false"></div>
+            <div class="kartu-face"><img src="https://files.catbox.moe/tyca03.jpg" alt="Foto profil" draggable="false"></div>
             <div class="kartu-face kartu-back"><h3>InuuTyzDev</h3><p>Developer Modal Ai</p></div>
           </div>
         </div>
