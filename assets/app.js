@@ -176,23 +176,16 @@ function wireSertifikat() {
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // ketuk luar untuk tutup
 }
 
-function tambahan(judul, data) {
-  const w = ['lemon','mint','coral','lemon'];
-  return `<section class="section" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">${judul}</h2><div class="grid g3">${data.map(([t,d],i) => `<article class="card"><div class="card-body"><span class="chip ${w[i]}" style="align-self:flex-start">${i+1}</span><h3>${t}</h3><p class="muted">${d}</p></div></article>`).join('')}</div></div></section>`;
-}
 function faktaSingkat() {
-  const f = [['Sekolah','SMPN 1 Anjatan (kelas 9)'],['Domisili','Jawa Barat'],['Pengalaman','1+ tahun'],['Andalan','HTML · JavaScript · AI']];
+  const f = [['Nama','Ibnu Choirul Azzam'],['Umur','15 tahun'],['Sekolah','SMPN 1 Anjatan (kelas 9)'],['Domisili','Jawa Barat'],['Pengalaman','1+ tahun'],['Andalan','HTML · JavaScript · AI']];
   return `<section class="section" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">Fakta Singkat</h2><div class="card"><div class="card-body">${f.map(([k,v]) => `<div style="display:flex;justify-content:space-between;gap:1rem"><span class="muted">${k}</span><b style="text-align:right">${v}</b></div>`).join('')}</div></div></div></section>`;
 }
-const blokBaru = () => tambahan('Yang Bisa Saya Buatkan', [['Website & Landing Page','Profil, portofolio, dan halaman usaha.'],['Aplikasi Web & API','Dashboard dan layanan dengan data sendiri.'],['Bot & Otomasi','Form website yang tersambung ke Telegram.']])
-  + tambahan('Kenapa Saya', [['Cepat','Pengerjaan dibantu AI, ide cepat jadi.'],['Rapi di HP','Tampilan nyaman di semua ukuran layar.'],['Enak Diajak Diskusi','Progres dikabari, revisi dibicarakan.']])
-  + tambahan('Cara Kerja', [['Ngobrol','Ceritakan ide dan kebutuhanmu.'],['Rencana','Susun fitur, tampilan, dan jadwal.'],['Bangun','Dikerjakan bertahap dengan update.'],['Rilis','Website online dan siap dipakai.']]);
 function barisLogo(d, balik) {
   const isi = d.map(([ic,t,c]) => `<span class="logo-item"><i class="${ic}" style="color:${c}"></i>${t}</span>`).join('').repeat(2);
   return `<div class="logo-jalan"><div class="logo-rel${balik ? ' balik' : ''}">${isi}${isi}</div></div>`;
 }
 function riwayat(judul, data) {
-  return `<section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">${judul}</h2><div class="grid g3">${data.map(([w,n,d]) => `<article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${n}</h3><p class="muted">${d}</p></div></article>`).join('')}</div></div></section>`;
+  return `<section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">${judul}</h2><div class="grid g3">${data.map(([w,n,d,url]) => `<article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${n}</h3><p class="muted">${d}</p>${url ? `<a class="btn btn-coral" href="${url}" target="_blank" rel="noopener" style="align-self:flex-start">Website Kelas 9G</a>` : ''}</div></article>`).join('')}</div></div></section>`;
 }
 function viewTentang() {
   const skills = SKILLS.map(([ic, t, d, chips, col]) => `
@@ -219,7 +212,7 @@ function viewTentang() {
   ${faktaSingkat()}
   <section class="section" style="padding-top:0;text-align:center"><h2 style="font-size:1rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:1.5rem">Keahlian &amp; Teknologi</h2>${barisLogo([['fab fa-html5','HTML','#e34f26'],['fab fa-css3-alt','CSS','#1572b6'],['fab fa-js','JavaScript','#c9a800'],['fab fa-node-js','Node.js','#3c873a'],['fab fa-npm','npm','#cb3837']])}${barisLogo([['fab fa-git-alt','Git','#f05032'],['fab fa-github','GitHub','var(--ink)'],['fab fa-android','Android','#2fb86a'],['fab fa-telegram','Telegram','#229ed9'],['fas fa-cloud','Cloudflare','#f38020']], true)}</section>
   
-  ${riwayat('Pendidikan', [['Kelas 9','SMPN 1 Anjatan','Sekolah Menengah Pertama, masih menempuh pendidikan.']])}
+  ${riwayat('Pendidikan', [['Kelas 9','SMPN 1 Anjatan','Sekolah Menengah Pertama, masih menempuh pendidikan.','https://9g.nesan.web.id']])}
   <section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">Organisasi &amp; Kepanitiaan</h2><div class="card"><div class="card-body">${[['Anggota','OSIS','Anggota Organisasi Siswa Intra Sekolah.'],['Panitia','Spirit of Nesan','Acara yang dikunjungi siswa, wali murid, alumni, dan masyarakat setempat.'],['Panitia','Orbit Battle','Terlibat di Season 1 dan Season 2.'],['Panitia','Maulid Nabi','Panitia peringatan Maulid Nabi Muhammad SAW.']].map(([w,n,d],i) => `<div style="${i ? 'border-top:1px solid;padding-top:1rem;' : ''}"><span class="chip lemon">${w}</span><h3 style="margin:.6rem 0 .3rem">${n}</h3><p class="muted">${d}</p></div>`).join('')}</div></div></div></section>
   <section class="section"><div class="wrap">
     <h2 style="margin-bottom:1.5rem">Perjalanan</h2>
