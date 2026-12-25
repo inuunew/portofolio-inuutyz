@@ -349,18 +349,12 @@ html.dark .kartu .tali{stroke:#5b4bff}
 .sert-dialog .sert-tutup{margin:0 0 .8rem auto;display:flex;align-items:center;justify-content:center}
 .sert-dialog p{margin:1rem 0 0}
 
-/* Sentuhan teks Home & Tentang */
-.home h1{background:linear-gradient(100deg,var(--ink) 30%,var(--indigo) 45%,var(--coral) 55%,var(--ink) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em;animation:naik .6s .08s both,kilau-teks 6s linear infinite}
-.mark{background-repeat:no-repeat!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:sapu .9s .5s ease both}
-.home>*{animation:naik .6s both}
-.home>:nth-child(2){animation-delay:.05s}
-.home>:nth-child(4){animation-delay:.14s}
-.home>:nth-child(5){animation-delay:.2s}
-.home>:nth-child(n+6){animation-delay:.26s}
-.home>h1:nth-child(3){animation:naik .6s .1s both,kilau-teks 6s linear infinite}
-@keyframes naik{from{opacity:0;transform:translateY(18px)}}
-@keyframes kilau-teks{from{background-position:100% 0}to{background-position:-150% 0}}
-@keyframes sapu{from{background-size:0% 100%}to{background-size:100% 100%}}
-@media (prefers-reduced-motion:reduce){.home>*,.home>h1:nth-child(3),.mark{animation:none}}
-
 [hidden]{display:none!important}
+
+.logo-jalan{overflow:hidden;padding:.6rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.logo-rel{display:flex;width:max-content;animation:jalan 30s linear infinite}
+.logo-rel.balik{animation-direction:reverse}
+.logo-item{display:flex;align-items:center;gap:.7rem;padding-right:2.5rem;font-weight:700;white-space:nowrap}
+.logo-item i{font-size:2rem}
+@keyframes jalan{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.logo-rel{animation:none}}
