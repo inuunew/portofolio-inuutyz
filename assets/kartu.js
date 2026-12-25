@@ -12,7 +12,7 @@ function wireKartu() {
       <div class="kartu-inner">
         ${edges}
         <div class="kartu-face"><img src="${FOTO}" alt="Foto profil" draggable="false"><i class="kartu-lubang"></i></div>
-        <div class="kartu-face kartu-back"><i class="kartu-lubang"></i><h3>InuuTyzDev</h3><p>Developer Modal Ai</p></div>
+        <div class="kartu-face kartu-back"><i class="kartu-lubang"></i><h3>InuuTyzDev</h3><p>Web Developer</p></div>
       </div>
       <div class="kartu-kait" aria-hidden="true"><i class="kartu-klem"></i><i class="kartu-ring"></i></div>
     </div>
