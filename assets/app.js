@@ -176,6 +176,24 @@ function wireSertifikat() {
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // ketuk luar untuk tutup
 }
 
+function tambahan(judul, data) {
+  const w = ['lemon','mint','coral','lemon'];
+  return `<section class="section" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">${judul}</h2><div class="grid g3">${data.map(([t,d],i) => `<article class="card"><div class="card-body"><span class="chip ${w[i]}" style="align-self:flex-start">${i+1}</span><h3>${t}</h3><p class="muted">${d}</p></div></article>`).join('')}</div></div></section>`;
+}
+function faktaSingkat() {
+  const f = [['Sekolah','SMPN 1 Anjatan (kelas 9)'],['Domisili','Jawa Barat'],['Pengalaman','1+ tahun'],['Andalan','HTML · JavaScript · AI']];
+  return `<section class="section" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">Fakta Singkat</h2><div class="card"><div class="card-body">${f.map(([k,v]) => `<div style="display:flex;justify-content:space-between;gap:1rem"><span class="muted">${k}</span><b style="text-align:right">${v}</b></div>`).join('')}</div></div></div></section>`;
+}
+const blokBaru = () => tambahan('Yang Bisa Saya Buatkan', [['Website & Landing Page','Profil, portofolio, dan halaman usaha.'],['Aplikasi Web & API','Dashboard dan layanan dengan data sendiri.'],['Bot & Otomasi','Form website yang tersambung ke Telegram.']])
+  + tambahan('Kenapa Saya', [['Cepat','Pengerjaan dibantu AI, ide cepat jadi.'],['Rapi di HP','Tampilan nyaman di semua ukuran layar.'],['Enak Diajak Diskusi','Progres dikabari, revisi dibicarakan.']])
+  + tambahan('Cara Kerja', [['Ngobrol','Ceritakan ide dan kebutuhanmu.'],['Rencana','Susun fitur, tampilan, dan jadwal.'],['Bangun','Dikerjakan bertahap dengan update.'],['Rilis','Website online dan siap dipakai.']]);
+function barisLogo(d, balik) {
+  const isi = d.map(([ic,t,c]) => `<span class="logo-item"><i class="${ic}" style="color:${c}"></i>${t}</span>`).join('').repeat(2);
+  return `<div class="logo-jalan"><div class="logo-rel${balik ? ' balik' : ''}">${isi}${isi}</div></div>`;
+}
+function riwayat(judul, data) {
+  return `<section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">${judul}</h2><div class="grid g3">${data.map(([w,n,d]) => `<article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${n}</h3><p class="muted">${d}</p></div></article>`).join('')}</div></div></section>`;
+}
 function viewTentang() {
   const skills = SKILLS.map(([ic, t, d, chips, col]) => `
     <article class="card keahlian-item"><div class="card-body">
@@ -183,37 +201,31 @@ function viewTentang() {
       <h3>${t}</h3><p class="muted grow">${d}</p>
       <div style="display:flex;flex-wrap:wrap;gap:.5rem">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
     </div></article>`).join('');
-  const stat = (n, l, bg) => `<div class="card" style="background:var(--${bg});color:#14123b"><div class="card-body" style="text-align:center;gap:.2rem"><b data-angka style="font:800 clamp(3.2rem,7vw,4.5rem)/1 var(--font-head)">${n}</b><span style="font-weight:700;font-size:1.2rem">${l}</span></div></div>`;
+  const stat = (n, l, bg) => `<div class="card" style="background:var(--${bg});color:#14123b"><div class="card-body" style="text-align:center;gap:.2rem"><b style="font:800 clamp(3.2rem,7vw,4.5rem)/1 var(--font-head)">${n}</b><span style="font-weight:700;font-size:1.2rem">${l}</span></div></div>`;
   return `
   <section class="section">
     <div class="wrap" style="display:grid;gap:3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center">
       <div class="kartu" id="kartu"></div>
       <div style="display:flex;flex-direction:column;gap:1.5rem">
         <span class="chip lemon" style="align-self:flex-start">Era Baru Development</span>
-        <h1 style="font-size:var(--fs-h2)">Cerdas Berinovasi dengan <span class="mark">Developer Modal Ai</span></h1>
-        <p class="lead">Selama 2 tahun terakhir, saya sudah membuktikan sendiri kalau kreativitas itu nggak ada batasnya. Sebagai sosok di balik <strong style="color:var(--ink)">Developer Modal Ai</strong>, saya memadukan ide saya dengan kekuatan kecerdasan buatan untuk membangun solusi digital yang cepat, tepat, dan fungsional.</p>
-        <p class="muted" style="max-width:62ch">Saya percaya masa depan pengembangan web ada di kolaborasi. Dibantu teknologi AI terbaru, saya bisa mengerjakan berbagai proyek, mulai dari profil perusahaan sampai aplikasi web, dengan lebih efisien. Setiap baris kodenya saya pastikan bekerja optimal sesuai kebutuhanmu.</p>
+        <h1 style="font-size:var(--fs-h2)">Cerdas Berinovasi dengan <span class="mark">InuuTyzDev</span></h1>
+        <p class="lead">Selama 1 tahun terakhir, saya telah membuktikan bahwa kreativitas tidak memiliki batas. Sebagai sosok di balik <strong style="color:var(--ink)">InuuTyzDev</strong>, saya menggabungkan visi manusia dengan kekuatan kecerdasan buatan untuk membangun solusi digital yang cepat, tepat, dan fungsional.</p>
+        <p class="muted" style="max-width:62ch">Saya percaya bahwa masa depan pengembangan web terletak pada kolaborasi. Dengan dukungan teknologi AI terbaru, saya mampu mengeksekusi berbagai proyek—dari profil perusahaan hingga aplikasi web—dengan efisiensi tinggi, memastikan setiap baris kode bekerja optimal untuk kebutuhan Anda.</p>
         <div><a href="#/kontak" class="btn btn-primary"><i class="fas fa-bolt"></i>Hubungi Saya</a></div>
       </div>
     </div>
   </section>
-  <section style="padding-bottom:clamp(3rem,6vw,5rem)"><div class="wrap grid g3">${stat('25+', 'Proyek', 'lemon')}${stat('2+', 'Tahun', 'mint')}${stat('20+', 'Klien', 'coral')}</div></section>
-  <section class="section" style="background:var(--card);border-block:2px solid var(--line)">
-    <div class="wrap">
-      <div style="max-width:640px;margin-bottom:3rem"><h2>Keahlian &amp; Teknologi</h2><p class="lead" style="margin-top:1rem">Alat dan keahlian yang saya pakai untuk membangun website dari ide sampai online.</p></div>
-      <div class="keahlian" role="region" aria-roledescription="carousel" aria-label="Keahlian dan teknologi" tabindex="0">${skills}</div>
-      <div class="keahlian-nav">
-        <button type="button" class="icon-btn" data-geser="-1" aria-label="Keahlian sebelumnya"><i class="fas fa-arrow-left"></i></button>
-        <span class="keahlian-posisi" aria-live="polite"></span>
-        <button type="button" class="icon-btn" data-geser="1" aria-label="Keahlian berikutnya"><i class="fas fa-arrow-right"></i></button>
-      </div>
-    </div>
-  </section>
-  ${viewSertifikat()}
+  <section style="padding-bottom:clamp(3rem,6vw,5rem)"><div class="wrap grid g3">${stat('25+', 'Proyek', 'lemon')}${stat('1+', 'Tahun', 'mint')}${stat('20+', 'Klien', 'coral')}</div></section>
+  ${faktaSingkat()}
+  <section class="section" style="padding-top:0;text-align:center"><h2 style="font-size:1rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:1.5rem">Keahlian &amp; Teknologi</h2>${barisLogo([['fab fa-html5','HTML','#e34f26'],['fab fa-css3-alt','CSS','#1572b6'],['fab fa-js','JavaScript','#c9a800'],['fab fa-node-js','Node.js','#3c873a'],['fab fa-npm','npm','#cb3837']])}${barisLogo([['fab fa-git-alt','Git','#f05032'],['fab fa-github','GitHub','var(--ink)'],['fab fa-android','Android','#2fb86a'],['fab fa-telegram','Telegram','#229ed9'],['fas fa-cloud','Cloudflare','#f38020']], true)}</section>
+  
+  ${riwayat('Pendidikan', [['Kelas 9','SMPN 1 Anjatan','Sekolah Menengah Pertama, masih menempuh pendidikan.']])}
+  <section class="section" style="padding-bottom:0"><div class="wrap"><h2 style="margin-bottom:1.5rem">Organisasi &amp; Kepanitiaan</h2><div class="card"><div class="card-body">${[['Anggota','OSIS','Anggota Organisasi Siswa Intra Sekolah.'],['Panitia','Spirit of Nesan','Acara yang dikunjungi siswa, wali murid, alumni, dan masyarakat setempat.'],['Panitia','Orbit Battle','Terlibat di Season 1 dan Season 2.'],['Panitia','Maulid Nabi','Panitia peringatan Maulid Nabi Muhammad SAW.']].map(([w,n,d],i) => `<div style="${i ? 'border-top:1px solid;padding-top:1rem;' : ''}"><span class="chip lemon">${w}</span><h3 style="margin:.6rem 0 .3rem">${n}</h3><p class="muted">${d}</p></div>`).join('')}</div></div></div></section>
   <section class="section"><div class="wrap">
     <h2 style="margin-bottom:1.5rem">Perjalanan</h2>
     <ol class="linimasa">${LINIMASA.map(([w, t, d]) => `<li><article class="card"><div class="card-body"><span class="chip lemon" style="align-self:flex-start">${w}</span><h3>${t}</h3><p class="muted">${d}</p></div></article></li>`).join('')}</ol>
   </div></section>
+  ${viewSertifikat()}
   <section class="section" style="padding-top:0"><div class="wrap">
     ${sliderHead('Karya Terpilih', 'slider-proyek')}
     <div class="slider" id="slider-proyek">${databaseProyek.slice(0, 3).map(p => proyekCard(p, false)).join('')}${moreSlide('#/proyek', 'Lihat Semua Proyek')}</div>
@@ -257,23 +269,6 @@ function wireCarousel(box) {
     if (e.key === 'ArrowRight') tampilkan(aktif + 1);
   });
   tampilkan(0);
-}
-
-function wireAngka() { // angka statistik menghitung naik saat terlihat
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const io = new IntersectionObserver(list => list.forEach(e => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const el = e.target, akhir = parseInt(el.textContent, 10), akhiran = el.textContent.replace(/\d+/, '');
-    const mulai = performance.now();
-    const jalan = now => {
-      const t = Math.min(1, (now - mulai) / 1200);
-      el.textContent = Math.round(akhir * (1 - Math.pow(1 - t, 3))) + akhiran;
-      if (t < 1) requestAnimationFrame(jalan);
-    };
-    requestAnimationFrame(jalan);
-  }), { threshold: .6 });
-  document.querySelectorAll('[data-angka]').forEach(el => io.observe(el));
 }
 
 function wireLinimasa() {
@@ -438,7 +433,7 @@ function notFound(msg, href, label) {
 /* ================================ ROUTER ================================ */
 const ROUTES = [
   { re: /^\/$/, nav: 'home', home: true, title: 'InuuTyzDev - Portfolio', render: viewHome },
-  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); document.querySelectorAll('.keahlian').forEach(wireCarousel); wireSertifikat(); wireLinimasa(); wireAngka(); } },
+  { re: /^\/tentang$/, nav: 'tentang', title: 'Tentang Saya | InuuTyzDev', render: viewTentang, after: () => { wireSliders(); wireKartu(); document.querySelectorAll('.keahlian').forEach(wireCarousel); wireSertifikat(); wireLinimasa(); } },
   { re: /^\/proyek$/, nav: 'proyek', title: 'Semua Proyek | InuuTyzDev',
     render: () => viewList({ title: 'Semua Proyek', lead: 'Kumpulan proyek terbaru: website, tools, dan utilitas yang saya bangun.', searchLabel: 'Cari proyek', placeholder: 'Cari proyek...', empty: 'Proyek tidak ditemukan. Coba kata kunci lain.', cats: [['Semua', 'Semua'], ['Website', 'Website'], ['Tools', 'Tools & Utility']] }),
     after: () => wireList(databaseProyek, (p, v) => p.nama.toLowerCase().includes(v) || p.layanan.toLowerCase().includes(v), proyekCard) },
